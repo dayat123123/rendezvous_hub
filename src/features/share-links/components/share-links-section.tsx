@@ -24,7 +24,14 @@ import { formatNumber, stamp } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 import { useSaveShareLinks, useShareLinks } from '../hooks'
-import { draftFromConfig, draftProblems, exampleCode, sameSettings, settingsFromDraft } from '../logic'
+import {
+  draftFromConfig,
+  draftProblems,
+  exampleCode,
+  exampleHandle,
+  sameSettings,
+  settingsFromDraft,
+} from '../logic'
 import type { ShareLinksDraft, ShareLinksStatus } from '../types'
 
 export function ShareLinksBadge({ ready }: { ready: boolean }) {
@@ -200,9 +207,16 @@ function StatusCard({ status }: { status: ShareLinksStatus }) {
           week: formatNumber(status.codes_7d),
         })}
       </p>
+      <p className="text-row">
+        {t('settings.share.profiles', {
+          total: formatNumber(status.profiles),
+          week: formatNumber(status.profiles_7d),
+        })}
+      </p>
       {base ? (
         <div className="flex flex-col gap-2">
           <CheckRow label={t('settings.share.example')} url={`${base}/p/${exampleCode}`} />
+          <CheckRow label={t('settings.share.profileExample')} url={`${base}/u/${exampleHandle}`} />
           {config.app_scheme ? (
             <CheckRow
               label={t('settings.share.appExample')}
