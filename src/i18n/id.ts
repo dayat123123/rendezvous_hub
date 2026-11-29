@@ -860,7 +860,7 @@ export const id = {
     shareLinks: 'Tautan berbagi',
     share: {
       description:
-        'Tautan publik untuk membagikan postingan ke luar aplikasi (WhatsApp, Telegram, email, browser). Di perangkat yang sudah memasang aplikasi, tautan langsung membuka aplikasi. Selain itu tampil halaman pratinjau dengan tombol buka aplikasi dan tombol unduh.',
+        'Tautan publik untuk membagikan postingan dan profil ke luar aplikasi (WhatsApp, Telegram, email, browser). Di perangkat yang sudah memasang aplikasi, tautan langsung membuka aplikasi. Selain itu tampil halaman pratinjau dengan tombol buka aplikasi dan tombol unduh.',
       ready: 'Aktif',
       notReady: 'Belum aktif',
       linkCard: 'Tautan',
@@ -883,6 +883,9 @@ export const id = {
       editIdentity: 'Atur di Integrasi aplikasi',
       statusCard: 'Status',
       codes: '{{total}} postingan sudah punya tautan, {{week}} dibuat 7 hari terakhir.',
+      profiles:
+        '{{total}} profil sudah pernah dibagikan, {{week}} dalam 7 hari terakhir. Akun resmi selalu bisa dibuka lewat tautan profil.',
+      profileExample: 'Contoh tautan profil',
       example: 'Contoh tautan',
       appExample: 'Contoh tautan aplikasi',
       noBaseUrl: 'Domain tautan belum diisi.',
@@ -923,6 +926,9 @@ export const id = {
         downloadsShort: 'Unduh',
         noText: '(tanpa teks)',
         unavailable: 'sudah tidak tersedia',
+        topProfiles: 'Profil paling banyak dibuka',
+        profile: 'Profil',
+        official: 'akun resmi',
       },
     },
     identity: {

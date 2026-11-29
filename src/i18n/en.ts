@@ -862,7 +862,7 @@ export const en: Translation = {
     shareLinks: 'Share links',
     share: {
       description:
-        'Public links for sharing posts outside the app (WhatsApp, Telegram, email, browser). On devices with the app installed the link opens the app directly; otherwise a preview page shows open-in-app and download buttons.',
+        'Public links for sharing posts and profiles outside the app (WhatsApp, Telegram, email, browser). On devices with the app installed the link opens the app directly; otherwise a preview page shows open-in-app and download buttons.',
       ready: 'Active',
       notReady: 'Not active',
       linkCard: 'Links',
@@ -885,6 +885,9 @@ export const en: Translation = {
       editIdentity: 'Edit in App integration',
       statusCard: 'Status',
       codes: '{{total}} posts have a link, {{week}} created in the last 7 days.',
+      profiles:
+        '{{total}} profiles have been shared, {{week}} in the last 7 days. Official accounts can always be opened from a profile link.',
+      profileExample: 'Example profile link',
       example: 'Example link',
       appExample: 'Example app link',
       noBaseUrl: 'The link domain is not set.',
@@ -924,6 +927,9 @@ export const en: Translation = {
         downloadsShort: 'Download',
         noText: '(no text)',
         unavailable: 'no longer available',
+        topProfiles: 'Most opened profiles',
+        profile: 'Profile',
+        official: 'official account',
       },
     },
     identity: {

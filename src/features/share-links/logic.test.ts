@@ -61,6 +61,19 @@ describe('share links logic', () => {
     })
     expect(downloadTotal(stats.totals)).toBe(3)
     expect(stats.top[0]).toMatchObject({ author_name: 'ani', available: false, views: 0, code: null })
+    expect(stats.totals.profiles).toBe(0)
+    expect(stats.top_profiles).toEqual([])
     expect(hasStats(stats)).toBe(true)
+    const profiles = normalizeStats({
+      totals: { profiles: 2 } as never,
+      top_profiles: [{ profile_id: 'u1', username: 'budi', official: 'yes', views: -1 } as never],
+    })
+    expect(profiles.totals.profiles).toBe(2)
+    expect(profiles.top_profiles[0]).toMatchObject({
+      display_name: 'budi',
+      official: false,
+      available: false,
+      views: 0,
+    })
   })
 })

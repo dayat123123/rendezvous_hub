@@ -104,6 +104,42 @@ function StatsReport({ stats }: { stats: ShareLinkStats }) {
           </TableBody>
         </Table>
       </div>
+      {stats.top_profiles.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-row font-medium">{t('settings.share.stats.topProfiles')}</h3>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('settings.share.stats.profile')}</TableHead>
+                <TableHead className="text-right">{t('settings.share.stats.views')}</TableHead>
+                <TableHead className="text-right">{t('settings.share.stats.opensShort')}</TableHead>
+                <TableHead className="text-right">{t('settings.share.stats.appOpensShort')}</TableHead>
+                <TableHead className="text-right">{t('settings.share.stats.downloadsShort')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {stats.top_profiles.map((profile) => (
+                <TableRow key={profile.profile_id}>
+                  <TableCell className="max-w-md">
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate text-row">{profile.display_name}</span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        @{profile.username}
+                        {profile.official ? ` · ${t('settings.share.stats.official')}` : null}
+                        {profile.available ? null : ` · ${t('settings.share.stats.unavailable')}`}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="tabular text-right">{formatNumber(profile.views)}</TableCell>
+                  <TableCell className="tabular text-right">{formatNumber(profile.opens)}</TableCell>
+                  <TableCell className="tabular text-right">{formatNumber(profile.app_opens)}</TableCell>
+                  <TableCell className="tabular text-right">{formatNumber(profile.downloads)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : null}
     </div>
   )
 }

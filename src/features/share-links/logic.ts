@@ -8,10 +8,13 @@ import type {
   ShareLinksStatus,
   ShareStatsDay,
   ShareStatsPost,
+  ShareStatsProfile,
   ShareStatsTotals,
 } from './types'
 
 export const exampleCode = 'Ab12Cd34Ef'
+
+export const exampleHandle = 'olt_research'
 
 export const tidyBaseUrl = (value: string) => value.trim().replace(/\/+$/, '')
 
@@ -54,6 +57,8 @@ export function normalizeStatus(raw: Partial<ShareLinksStatus> | null): ShareLin
     updated_by: raw?.updated_by ?? null,
     codes: raw?.codes ?? 0,
     codes_7d: raw?.codes_7d ?? 0,
+    profiles: raw?.profiles ?? 0,
+    profiles_7d: raw?.profiles_7d ?? 0,
   }
 }
 
@@ -76,6 +81,7 @@ export function normalizeStats(raw: Partial<ShareLinkStats> | null): ShareLinkSt
       windows: count(t.windows),
       mac: count(t.mac),
       posts: count(t.posts),
+      profiles: count(t.profiles),
     },
     daily: (raw?.daily ?? []).map((d: Partial<ShareStatsDay>) => ({
       day: d.day ?? '',
@@ -90,6 +96,18 @@ export function normalizeStats(raw: Partial<ShareLinkStats> | null): ShareLinkSt
       author_username: p.author_username ?? '',
       author_name: p.author_name ?? p.author_username ?? '',
       body: p.body ?? '',
+      available: p.available === true,
+      views: count(p.views),
+      previews: count(p.previews),
+      opens: count(p.opens),
+      app_opens: count(p.app_opens),
+      downloads: count(p.downloads),
+    })),
+    top_profiles: (raw?.top_profiles ?? []).map((p: Partial<ShareStatsProfile>) => ({
+      profile_id: p.profile_id ?? '',
+      username: p.username ?? '',
+      display_name: p.display_name ?? p.username ?? '',
+      official: p.official === true,
       available: p.available === true,
       views: count(p.views),
       previews: count(p.previews),

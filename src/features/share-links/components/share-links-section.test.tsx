@@ -45,6 +45,8 @@ const off: ShareLinksStatus = {
   updated_by: null,
   codes: 0,
   codes_7d: 0,
+  profiles: 0,
+  profiles_7d: 0,
 }
 
 const on: ShareLinksStatus = {
@@ -62,6 +64,8 @@ const on: ShareLinksStatus = {
   updated_by: 'Sinta',
   codes: 1250,
   codes_7d: 40,
+  profiles: 85,
+  profiles_7d: 6,
 }
 
 beforeEach(() => {
@@ -135,6 +139,8 @@ describe('ShareLinksSection', () => {
     expect(screen.getByText('https://share.olt.test/.well-known/assetlinks.json')).toBeVisible()
     expect(screen.queryByText(/apple-app-site-association$/)).not.toBeInTheDocument()
     expect(screen.getByText(/postingan sudah punya tautan, 40 dibuat/)).toBeVisible()
+    expect(screen.getByText(/85 profil sudah pernah dibagikan, 6 dalam 7 hari/)).toBeVisible()
+    expect(screen.getByText('https://share.olt.test/u/olt_research')).toBeVisible()
   })
 
   it('points to Komunitas → Analitik for the statistics', async () => {

@@ -28,6 +28,7 @@ const stats = normalizeStats({
     windows: 7,
     mac: 1,
     posts: 2,
+    profiles: 1,
   },
   daily: [
     { day: '2026-11-27', views: 700, opens: 100, app_opens: 30, downloads: 10 },
@@ -61,6 +62,20 @@ const stats = normalizeStats({
       downloads: 3,
     },
   ],
+  top_profiles: [
+    {
+      profile_id: 'u1',
+      username: 'olt_research',
+      display_name: 'OLT Research Profil',
+      official: true,
+      available: true,
+      views: 90,
+      previews: 4,
+      opens: 12,
+      app_opens: 6,
+      downloads: 2,
+    },
+  ],
 })
 
 beforeEach(() => vi.clearAllMocks())
@@ -77,6 +92,16 @@ describe('ShareStatsPanel', () => {
     expect(screen.getByText('Cek $BBCA hari ini')).toBeVisible()
     expect(screen.getByText('(tanpa teks)')).toBeVisible()
     expect(screen.getByText(/Ani · @ani · sudah tidak tersedia/)).toBeVisible()
+    expect(screen.getByText('Profil paling banyak dibuka')).toBeVisible()
+    expect(screen.getByText('OLT Research Profil')).toBeVisible()
+    expect(screen.getByText('@olt_research · akun resmi')).toBeVisible()
+  })
+
+  it('hides the profile table when no profile link was opened', async () => {
+    vi.mocked(shareLinksApi.stats).mockResolvedValue({ ...stats, top_profiles: [] })
+    renderWithProviders(<ShareStatsPanel range={range} />, monitorFixture)
+    expect(await screen.findByText('Cek $BBCA hari ini')).toBeVisible()
+    expect(screen.queryByText('Profil paling banyak dibuka')).toBeNull()
   })
 
   it('shows an empty state before anyone opens a link', async () => {

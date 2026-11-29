@@ -15,6 +15,8 @@ export type ShareLinksStatus = {
   updated_by: string | null
   codes: number
   codes_7d: number
+  profiles: number
+  profiles_7d: number
 }
 
 export type ShareStatsTotals = {
@@ -27,6 +29,7 @@ export type ShareStatsTotals = {
   windows: number
   mac: number
   posts: number
+  profiles: number
 }
 
 export type ShareStatsDay = {
@@ -51,6 +54,19 @@ export type ShareStatsPost = {
   downloads: number
 }
 
+export type ShareStatsProfile = {
+  profile_id: string
+  username: string
+  display_name: string
+  official: boolean
+  available: boolean
+  views: number
+  previews: number
+  opens: number
+  app_opens: number
+  downloads: number
+}
+
 export type ShareLinkStats = {
   days: number
   from: string | null
@@ -58,6 +74,7 @@ export type ShareLinkStats = {
   totals: ShareStatsTotals
   daily: ShareStatsDay[]
   top: ShareStatsPost[]
+  top_profiles: ShareStatsProfile[]
 }
 
 export type ShareLinksSettings = { enabled: boolean; base_url: string; preview: boolean }
