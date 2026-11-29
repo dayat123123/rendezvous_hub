@@ -43,6 +43,10 @@ const ResearchTab = lazy(() =>
   import('../research/components/research-tab').then((module) => ({ default: module.ResearchTab })),
 )
 
+const IdeasTab = lazy(() =>
+  import('@/features/ideas/components/ideas-tab').then((module) => ({ default: module.IdeasTab })),
+)
+
 const AnalyticsTab = lazy(
   withStrings(
     () =>
@@ -162,6 +166,11 @@ export function CommunityPage() {
               onStock={openRoom}
               onOpenAlerts={() => openQueue('alerts')}
             />
+          ) : null}
+          {tab === 'ideas' ? (
+            <Suspense fallback={<EmptyState title={t('app.loading')} />}>
+              <IdeasTab />
+            </Suspense>
           ) : null}
           {tab === 'instruments' ? (
             <InstrumentsTab onOpenRoom={tabs.includes('rooms') ? openRoom : undefined} />

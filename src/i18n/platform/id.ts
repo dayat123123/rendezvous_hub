@@ -10,7 +10,7 @@ export const platform = {
   keys: {
     title: 'API Integrasi',
     description:
-      'API key untuk layanan lain yang mengirim push notifikasi ke aplikasi (transaksi, pengumuman, info), memposting sebagai bot resmi, mengirim riset (laporan keuangan emiten), atau membaca kesehatan sistem untuk ditampilkan di aplikasi sendiri. Key hanya ditampilkan sekali saat dibuat; server hanya menyimpan hash-nya.',
+      'API key untuk layanan lain yang mengirim push notifikasi ke aplikasi (transaksi, pengumuman, info), memposting sebagai bot resmi, mengirim riset (laporan keuangan emiten), mengirim harga harian saham untuk Jejak ide, atau membaca kesehatan sistem untuk ditampilkan di aplikasi sendiri. Key hanya ditampilkan sekali saat dibuat; server hanya menyimpan hash-nya.',
     create: 'Buat API key',
     listTitle: 'API key',
     listHint:
@@ -31,6 +31,7 @@ export const platform = {
       bot_post: 'Postingan bot',
       health_read: 'Baca kesehatan sistem',
       research: 'Kirim riset',
+      market_data: 'Kirim harga harian',
     },
     scopeHints: {
       notify:
@@ -42,6 +43,8 @@ export const platform = {
         'Aplikasi Anda membaca isi Kesehatan sistem dan Peta layanan (status, alert, disk, antrean, backup, container). Hanya baca; tidak bisa menandai alert atau mengubah pengaturan.',
       research:
         'Sistem mengirim bahan riset, saat ini file laporan keuangan emiten (instance.zip XBRL dari IDX). Ringkasannya menjadi postingan resmi yang menunggu persetujuan di Komunitas → Riset.',
+      market_data:
+        'OLT mengirim harga penutupan harian (OHLC) semua saham setiap hari bursa setelah pasar tutup. Dipakai untuk menilai Jejak ide di Komunitas.',
     },
     status: { active: 'Aktif', disabled: 'Nonaktif', revoked: 'Dicabut' },
     anyIp: 'Semua IP',
@@ -66,6 +69,9 @@ export const platform = {
       research: 'Riset',
       researchHint:
         'Alamat endpoint, batas, dan contoh request untuk key dengan izin Kirim riset. File yang diterima, hasil urai, dan postingannya dipantau di Komunitas → Riset.',
+      market: 'Harga harian',
+      marketHint:
+        'Alamat endpoint, aturan, dan contoh request untuk key dengan izin Kirim harga harian. Status data harga dan ide dipantau di Komunitas → Jejak ide.',
     },
     revokeLabel: 'Cabut {{name}}',
     revokeTitle: 'Cabut API key {{name}}?',
@@ -174,6 +180,28 @@ export const platform = {
       docs: 'Panduan lengkap: docs/integration/riset.md',
       open: 'Buka Komunitas → Riset',
       secretTitle: 'Cara mengirim riset',
+    },
+    market: {
+      title: 'API harga harian',
+      subtitle:
+        'Untuk OLT. Setiap hari bursa setelah pasar tutup, kirim harga harian semua saham dari backend (jangan dari browser). Harga dipakai untuk menilai Jejak ide; sebelum ada harga, ide menunggu harga acuan.',
+      submitLabel: 'Kirim harga',
+      submitHint:
+        'Body JSON {"prices": [...]} berisi code, date (YYYY-MM-DD), open, high, low, close, volume, suspended, dan special_board. Kiriman ulang untuk saham dan tanggal yang sama menimpa data lama.',
+      rulesTitle: 'Aturan',
+      ruleRows: 'Maksimal 1.000 baris per request; kirim beberapa request untuk semua saham.',
+      ruleDates: 'Tanggal hari bursa Senin–Jumat, tidak di masa depan dan paling lama 2 tahun ke belakang.',
+      ruleSuspended: 'Saham yang disuspensi dikirim dengan suspended: true; harganya boleh kosong.',
+      ruleResponse:
+        'Jawaban berisi accepted, rejected, errors (index, code, error, maks. 50), days, dan gaps (jumlah lonjakan harga baru yang perlu ditinjau).',
+      example: 'Contoh request kirim harga',
+      bodyLabel: 'Isi prices.json',
+      exampleReady:
+        'API key ini sudah terisi. Ganti isi prices dengan harga hari bursa itu; untuk PowerShell, simpan body di prices.json.',
+      exampleHint:
+        'Ganti <API_KEY> dengan key berawalan oik_ yang ditampilkan saat key dibuat. Untuk PowerShell, simpan body di prices.json.',
+      open: 'Buka Komunitas → Jejak ide',
+      secretTitle: 'Cara mengirim harga harian',
     },
     stats: {
       title: 'Statistik notifikasi & bot',

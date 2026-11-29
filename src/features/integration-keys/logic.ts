@@ -176,6 +176,35 @@ export function researchExamples(baseUrl: string, secret = '<API_KEY>') {
   }
 }
 
+export const marketEndpoints = (baseUrl: string) => ({
+  prices: `${baseUrl}/integration/v1/market/daily-prices`,
+})
+
+const marketSample = {
+  prices: [
+    {
+      code: 'BBCA',
+      date: '2026-11-27',
+      open: 9950,
+      high: 10050,
+      low: 9900,
+      close: 10000,
+      volume: 12345600,
+      suspended: false,
+      special_board: false,
+    },
+  ],
+}
+
+export function marketExamples(baseUrl: string, secret = '<API_KEY>') {
+  const args = `-sS -X POST "${marketEndpoints(baseUrl).prices}" -H "Authorization: Bearer ${secret}" -H "Content-Type: application/json"`
+  return {
+    shell: `curl ${args} -d '${JSON.stringify(marketSample)}'`,
+    powershell: `curl.exe ${args} --data-binary "@prices.json"`,
+    body: JSON.stringify(marketSample, null, 2),
+  }
+}
+
 export const showsBroadcasts = (scopes: readonly string[]) => scopes.includes('notify')
 
 export const curlExample = (baseUrl: string) =>

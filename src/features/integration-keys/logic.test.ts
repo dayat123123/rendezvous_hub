@@ -9,6 +9,8 @@ import {
   hasActiveBroadcast,
   keyDailySeries,
   keyProblems,
+  marketEndpoints,
+  marketExamples,
   parseCidrs,
   toggleScope,
   validCidr,
@@ -110,6 +112,42 @@ describe('toggleScope', () => {
   it('keeps the research scope independent of the others', () => {
     expect(toggleScope(['notify'], 'research', true)).toEqual(['notify', 'research'])
     expect(toggleScope(['research', 'health_read'], 'research', false)).toEqual(['health_read'])
+  })
+
+  it('keeps the daily price scope independent and last in order', () => {
+    expect(toggleScope(['research'], 'market_data', true)).toEqual(['research', 'market_data'])
+    expect(toggleScope(['notify', 'market_data'], 'notify', false)).toEqual(['market_data'])
+  })
+})
+
+describe('marketExamples', () => {
+  it('builds the daily price endpoint and copyable JSON commands', () => {
+    expect(marketEndpoints('https://api.olt.test')).toEqual({
+      prices: 'https://api.olt.test/integration/v1/market/daily-prices',
+    })
+    const examples = marketExamples('https://api.olt.test', 'oik_abc')
+    const args =
+      '-sS -X POST "https://api.olt.test/integration/v1/market/daily-prices" -H "Authorization: Bearer oik_abc" -H "Content-Type: application/json"'
+    expect(examples.shell).toBe(
+      `curl ${args} -d '{"prices":[{"code":"BBCA","date":"2026-11-27","open":9950,"high":10050,"low":9900,"close":10000,"volume":12345600,"suspended":false,"special_board":false}]}'`,
+    )
+    expect(examples.powershell).toBe(`curl.exe ${args} --data-binary "@prices.json"`)
+    expect(JSON.parse(examples.body)).toEqual({
+      prices: [
+        {
+          code: 'BBCA',
+          date: '2026-11-27',
+          open: 9950,
+          high: 10050,
+          low: 9900,
+          close: 10000,
+          volume: 12345600,
+          suspended: false,
+          special_board: false,
+        },
+      ],
+    })
+    expect(marketExamples('https://api.olt.test').shell).toContain('Bearer <API_KEY>')
   })
 })
 
