@@ -2213,6 +2213,7 @@ export const id = {
       notifications: 'Notifikasi',
       moderation: 'Moderasi',
       rooms: 'Room saham',
+      ideas: 'Jejak ide',
       instruments: 'Indeks',
       accounts: 'Akun resmi',
       features: 'Fitur & versi',

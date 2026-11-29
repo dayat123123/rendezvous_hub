@@ -415,6 +415,53 @@ describe('IntegrationKeysSection', () => {
     expect(within(secret).queryByRole('region', { name: 'Cara memakai key ini' })).not.toBeInTheDocument()
   })
 
+  it('shows the daily price guide with the endpoint and a link to Jejak ide', async () => {
+    const user = userEvent.setup()
+    renderSection()
+
+    const views = await screen.findByRole('region', { name: 'Panduan dan statistik' })
+    await user.click(within(views).getByRole('radio', { name: 'Harga harian' }))
+    expect(within(views).getByText('API harga harian')).toBeInTheDocument()
+    const endpoints = within(views).getByRole('list', { name: 'API harga harian' })
+    expect(
+      within(endpoints).getByText('POST https://api.olt.test/integration/v1/market/daily-prices'),
+    ).toBeInTheDocument()
+    expect(within(views).getByText(/Maksimal 1\.000 baris per request/)).toBeInTheDocument()
+    expect(within(views).getByRole('link', { name: 'Buka Komunitas → Jejak ide' })).toHaveAttribute(
+      'href',
+      '/community?tab=ideas',
+    )
+  })
+
+  it('creates a daily price key and shows ready examples with the new key', async () => {
+    const user = userEvent.setup()
+    vi.mocked(integrationKeysApi.create).mockResolvedValue({
+      key: { ...notifyKey, id: 'key-6', name: 'Harga harian OLT', scopes: ['market_data'] },
+      secret: SECRET,
+    })
+    renderSection()
+
+    await user.click(await screen.findByRole('button', { name: 'Buat API key' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Buat API key' })
+    await user.type(within(dialog).getByLabelText('Nama key'), 'Harga harian OLT')
+    await user.click(within(dialog).getByRole('checkbox', { name: /^Notifikasi per rekening/ }))
+    await user.click(within(dialog).getByRole('checkbox', { name: /^Kirim harga harian/ }))
+    expect(within(dialog).getByText(/harga penutupan harian \(OHLC\) semua saham/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Buat API key' }))
+
+    await waitFor(() =>
+      expect(integrationKeysApi.create).toHaveBeenCalledWith(
+        expect.objectContaining({ scopes: ['market_data'] }),
+      ),
+    )
+    const secret = await screen.findByRole('dialog', { name: 'API key dibuat' })
+    const usage = within(secret).getByRole('region', { name: 'Cara mengirim harga harian' })
+    const head = `-sS -X POST "https://api.olt.test/integration/v1/market/daily-prices" -H "Authorization: Bearer ${SECRET}" -H "Content-Type: application/json"`
+    expect(within(usage).getByText(`curl.exe ${head} --data-binary "@prices.json"`)).toBeInTheDocument()
+    expect(within(usage).getByText(/sudah terisi/)).toBeInTheDocument()
+    expect(within(secret).queryByRole('region', { name: 'Cara mengirim riset' })).not.toBeInTheDocument()
+  })
+
   it('shows no health usage for a key without the health scope', async () => {
     const user = userEvent.setup()
     vi.mocked(integrationKeysApi.create).mockResolvedValue({ key: notifyKey, secret: SECRET })

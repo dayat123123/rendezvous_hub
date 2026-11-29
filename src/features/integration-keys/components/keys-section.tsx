@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import {
   ActivityIcon,
+  ChartCandlestickIcon,
   FileChartColumnIcon,
   KeyRoundIcon,
   LoaderCircleIcon,
@@ -44,6 +45,7 @@ import { BroadcastsDialog } from './broadcasts-dialog'
 import { HealthUsage } from './health-usage'
 import { KeyDialog, SecretDialog, type Revealed } from './key-dialog'
 import { KeyStatsCard } from './key-stats'
+import { MarketUsage } from './market-usage'
 import { ResearchUsage } from './research-usage'
 
 const statusTone: Record<KeyStatus, 'ok' | 'warn' | 'neutral'> = {
@@ -252,7 +254,7 @@ function HelpCard() {
   )
 }
 
-const views = ['notify', 'health', 'research'] as const
+const views = ['notify', 'health', 'research', 'market'] as const
 type View = (typeof views)[number]
 
 function DeleteKeyDialog({ item, onClose }: { item: IntegrationKey | null; onClose: () => void }) {
@@ -321,6 +323,10 @@ function UsageViews() {
             <FileChartColumnIcon aria-hidden="true" />
             {t('platform.keys.views.research')}
           </ToggleGroupItem>
+          <ToggleGroupItem value="market">
+            <ChartCandlestickIcon aria-hidden="true" />
+            {t('platform.keys.views.market')}
+          </ToggleGroupItem>
         </ToggleGroup>
         <p className="max-w-3xl text-row text-muted-foreground">{t(`platform.keys.views.${view}Hint`)}</p>
       </div>
@@ -347,6 +353,18 @@ function UsageViews() {
             className="self-start text-row font-medium text-primary underline underline-offset-4"
           >
             {t('platform.keys.research.open')}
+          </Link>
+        </SettingsCard>
+      ) : null}
+      {view === 'market' ? (
+        <SettingsCard title={t('platform.keys.market.title')} subtitle={t('platform.keys.market.subtitle')}>
+          <MarketUsage />
+          <Link
+            to="/community"
+            search={{ tab: 'ideas' }}
+            className="self-start text-row font-medium text-primary underline underline-offset-4"
+          >
+            {t('platform.keys.market.open')}
           </Link>
         </SettingsCard>
       ) : null}

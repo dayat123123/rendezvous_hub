@@ -168,6 +168,7 @@ export type Database = {
         Returns: Json
       }
       admin_save_app_identity: { Args: { p_identity: Json }; Returns: Json }
+      admin_save_ideas_config: { Args: { p_config: Json }; Returns: Json }
       admin_save_share_links: { Args: { p_config: Json }; Returns: Json }
       admin_save_ticket_label: {
         Args: {
@@ -901,6 +902,16 @@ export type Database = {
       }
       healer_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       health_acknowledge: { Args: { p_alert_id: number }; Returns: undefined }
+      ideas_list: {
+        Args: { p_cursor?: string; p_limit?: number; p_status?: string; p_stock?: string }
+        Returns: Json
+      }
+      ideas_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      ideas_review_gap: {
+        Args: { p_code: string; p_date: string; p_decision: string }
+        Returns: Json
+      }
+      ideas_void: { Args: { p_post_id: string; p_reason: string }; Returns: Json }
       integration_broadcasts: {
         Args: { p_key_id?: string; p_limit?: number }
         Returns: Json

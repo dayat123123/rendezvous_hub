@@ -46,6 +46,16 @@ vi.mock('@/features/analytics/api', () => ({
   analyticsApi: { community: vi.fn(() => new Promise(() => undefined)) },
 }))
 
+vi.mock('@/features/ideas/api', () => ({
+  ideasApi: {
+    overview: vi.fn(() => new Promise(() => undefined)),
+    list: vi.fn(() => new Promise(() => undefined)),
+    cancel: vi.fn(),
+    reviewGap: vi.fn(),
+    saveConfig: vi.fn(),
+  },
+}))
+
 vi.mock('../instruments/api', () => ({
   instrumentsApi: { list: vi.fn(), check: vi.fn(), save: vi.fn(), reorder: vi.fn(), remove: vi.fn() },
 }))
@@ -162,7 +172,7 @@ describe('CommunityPage', () => {
     route.search = { tab: 'analytics' }
     renderWithProviders(<CommunityPage />, monitorFixture)
 
-    expect(tabNames()).toEqual(['Fitur & versi', 'Tab Stream', 'Analitik'])
+    expect(tabNames()).toEqual(['Jejak ide', 'Fitur & versi', 'Tab Stream', 'Analitik'])
     expect(screen.getByRole('tab', { name: 'Analitik' })).toHaveAttribute('aria-selected', 'true')
     expect(await screen.findByRole('radio', { name: '30 hari' }, { timeout: 5_000 })).toBeVisible()
     expect(screen.queryByText('Laporan terbuka')).not.toBeInTheDocument()
@@ -181,6 +191,7 @@ describe('CommunityPage', () => {
       'Riset',
       'Notifikasi',
       'Akun resmi',
+      'Jejak ide',
       'Fitur & versi',
       'Tab Stream',
       'Analitik',
@@ -198,7 +209,7 @@ describe('CommunityPage', () => {
       community_permissions: ['community.moderate'],
     })
 
-    expect(tabNames()).toEqual(['Riset', 'Moderasi', 'Room saham', 'Indeks'])
+    expect(tabNames()).toEqual(['Riset', 'Moderasi', 'Room saham', 'Jejak ide', 'Indeks'])
     expect(screen.getByRole('tab', { name: 'Indeks' })).toHaveAttribute('aria-selected', 'true')
     expect(await screen.findByText('Belum ada indeks.')).toBeVisible()
     view.unmount()
@@ -208,6 +219,23 @@ describe('CommunityPage', () => {
     expect(screen.getByRole('tab', { name: 'Postingan resmi' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.queryByText('Belum ada indeks.')).not.toBeInTheDocument()
     expect(instrumentsApi.list).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows Jejak ide to moderators and Super Admins, not to writers', async () => {
+    route.search = { tab: 'ideas' }
+    const view = renderWithProviders(<CommunityPage />, {
+      ...agentFixture,
+      roles: ['community'],
+      community_permissions: ['community.moderate'],
+    })
+
+    expect(screen.getByRole('tab', { name: 'Jejak ide' })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('heading', { name: 'Daftar ide' })).toBeVisible()
+    view.unmount()
+
+    renderWithProviders(<CommunityPage />, writer)
+    expect(tabNames()).not.toContain('Jejak ide')
+    expect(screen.getByRole('tab', { name: 'Postingan resmi' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('keeps the tabs of community staff unchanged and ignores an analytics link', async () => {

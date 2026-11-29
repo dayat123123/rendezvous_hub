@@ -40,13 +40,14 @@ describe('communityTabsFor', () => {
 describe('communityPageTabs', () => {
   it('adds Fitur & versi and Tab Stream for app managers and Analitik only for Super Admins', () => {
     expect(communityPageTabs({ roles: ['cs_super_admin'], community_permissions: [] })).toEqual([
+      'ideas',
       'features',
       'filters',
       'analytics',
     ])
     expect(
       communityPageTabs({ roles: ['cs_super_admin'], community_permissions: ['community.moderate'] }),
-    ).toEqual(['research', 'moderation', 'rooms', 'instruments', 'features', 'filters', 'analytics'])
+    ).toEqual(['research', 'moderation', 'rooms', 'ideas', 'instruments', 'features', 'filters', 'analytics'])
     expect(communityPageTabs({ roles: ['product'], community_permissions: [] })).toEqual([
       'features',
       'filters',

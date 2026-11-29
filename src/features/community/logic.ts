@@ -33,7 +33,7 @@ export function communityTabsFor(perms: Perms): CommunityTab[] {
   const tabs: CommunityTab[] = []
   if (can(perms, 'community.post') || can(perms, 'community.publish')) tabs.push('stream', 'notifications')
   if (can(perms, 'community.moderate') || can(perms, 'community.sanction')) tabs.push('moderation')
-  if (can(perms, 'community.moderate')) tabs.push('rooms', 'instruments')
+  if (can(perms, 'community.moderate')) tabs.push('rooms', 'ideas', 'instruments')
   if (can(perms, 'community.accounts')) tabs.push('accounts')
   if (perms.length > 0) tabs.push('research')
   return tabs
@@ -46,7 +46,7 @@ export function communityPageTabs(agent: {
   const allowed = new Set<CommunityTab>([
     ...communityTabsFor(agent.community_permissions),
     ...(canManageFeatures(agent) ? (['features', 'filters'] as const) : []),
-    ...(isSuperAdmin(agent) ? (['analytics'] as const) : []),
+    ...(isSuperAdmin(agent) ? (['ideas', 'analytics'] as const) : []),
   ])
   return communityTabGroupOrder.flatMap((group) =>
     communityTabGroups[group].filter((tab) => allowed.has(tab)),

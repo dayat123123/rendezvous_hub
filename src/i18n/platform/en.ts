@@ -13,7 +13,7 @@ export const platform: Translated<typeof source> = {
   keys: {
     title: 'Integration API',
     description:
-      'API keys for other services that send push notifications to the app (trades, announcements, info), post as an official bot, send research (listed companies’ financial reports), or read system health to show in their own app. A key is shown only once when created; the server keeps only its hash.',
+      'API keys for other services that send push notifications to the app (trades, announcements, info), post as an official bot, send research (listed companies’ financial reports), send daily stock prices for Idea tracking, or read system health to show in their own app. A key is shown only once when created; the server keeps only its hash.',
     create: 'Create API key',
     listTitle: 'API keys',
     listHint:
@@ -34,6 +34,7 @@ export const platform: Translated<typeof source> = {
       bot_post: 'Bot posts',
       health_read: 'Read system health',
       research: 'Send research',
+      market_data: 'Send daily prices',
     },
     scopeHints: {
       notify:
@@ -45,6 +46,8 @@ export const platform: Translated<typeof source> = {
         'Your app reads System health and the Service map (status, alerts, disks, queues, backup, containers). Read only; it cannot acknowledge alerts or change settings.',
       research:
         'The system sends research input, currently listed companies’ financial report files (XBRL instance.zip from IDX). The summaries become official posts awaiting approval in Community → Research.',
+      market_data:
+        'OLT sends the daily closing prices (OHLC) of every stock each trading day after the market closes. Used to evaluate Idea tracking in Community.',
     },
     status: { active: 'Active', disabled: 'Disabled', revoked: 'Revoked' },
     anyIp: 'Any IP',
@@ -69,6 +72,9 @@ export const platform: Translated<typeof source> = {
       research: 'Research',
       researchHint:
         'Endpoints, limits, and request examples for keys with Send research. Received files, parse results, and their posts are tracked in Community → Research.',
+      market: 'Daily prices',
+      marketHint:
+        'Endpoint, rules, and request examples for keys with Send daily prices. Price data status and ideas are tracked in Community → Idea tracking.',
     },
     revokeLabel: 'Revoke {{name}}',
     revokeTitle: 'Revoke API key {{name}}?',
@@ -177,6 +183,28 @@ export const platform: Translated<typeof source> = {
       docs: 'Full guide: docs/integration/riset.md',
       open: 'Open Community → Research',
       secretTitle: 'How to send research',
+    },
+    market: {
+      title: 'Daily price API',
+      subtitle:
+        'For OLT. Every trading day after the market closes, send the daily prices of every stock from a backend (not a browser). Prices are used to evaluate Idea tracking; until prices arrive, ideas wait for their reference price.',
+      submitLabel: 'Send prices',
+      submitHint:
+        'JSON body {"prices": [...]} with code, date (YYYY-MM-DD), open, high, low, close, volume, suspended, and special_board. Sending the same stock and date again replaces the earlier data.',
+      rulesTitle: 'Rules',
+      ruleRows: 'At most 1,000 rows per request; send several requests to cover every stock.',
+      ruleDates: 'Trading days Monday–Friday, not in the future and at most 2 years back.',
+      ruleSuspended: 'Send suspended stocks with suspended: true; their prices may be empty.',
+      ruleResponse:
+        'The response has accepted, rejected, errors (index, code, error, at most 50), days, and gaps (the number of new price jumps to review).',
+      example: 'Example price request',
+      bodyLabel: 'prices.json contents',
+      exampleReady:
+        'This API key is already filled in. Replace prices with that trading day’s prices; for PowerShell, save the body as prices.json.',
+      exampleHint:
+        'Replace <API_KEY> with the oik_ key shown when the key was created. For PowerShell, save the body as prices.json.',
+      open: 'Open Community → Idea tracking',
+      secretTitle: 'How to send daily prices',
     },
     stats: {
       title: 'Notification & bot statistics',

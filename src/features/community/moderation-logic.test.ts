@@ -38,6 +38,7 @@ describe('permission-gated community tabs and queues', () => {
     expect(communityTabsFor(['community.moderate'])).toEqual([
       'moderation',
       'rooms',
+      'ideas',
       'instruments',
       'research',
     ])
