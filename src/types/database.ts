@@ -805,6 +805,10 @@ export type Database = {
         Args: { p_values: Json }
         Returns: Json
       }
+      compliance_set_media_signals: {
+        Args: { p_config: Json; p_note?: string }
+        Returns: Json
+      }
       compliance_set_new_account_days: {
         Args: { p_days: number }
         Returns: Json
@@ -981,6 +985,7 @@ export type Database = {
       legal_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       legal_set_required: { Args: { p_kinds: string[] }; Returns: Json }
       mark_read: { Args: { p_room_id: string }; Returns: undefined }
+      media_signals: { Args: Record<PropertyKey, never>; Returns: Json }
       my_quick_replies: { Args: Record<PropertyKey, never>; Returns: Json }
       my_tickets: { Args: Record<PropertyKey, never>; Returns: Json }
       nasabah_access: { Args: { p_user_id: string }; Returns: Json }

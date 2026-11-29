@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { CopyButton } from '@/components/copy-button'
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/controls'
@@ -15,24 +16,104 @@ import { cn } from '@/lib/utils'
 import { useDecideMedia, useMediaImage, useMediaReviews } from '../hooks'
 import { scorePercent, topScores } from '../logic'
 import {
+  hasSignals,
+  isSignalHold,
+  mediaSignalKinds,
+  mediaSignals,
+  qrFlagged,
+  signalReasons,
+} from '../media-signals'
+import {
   mediaStatuses,
   NOTE_MAX,
   NOTE_MIN,
   type ContentTarget,
   type MediaReview,
+  type MediaSignals,
   type MediaStatus,
 } from '../types'
-import { QueueHeader } from './moderation-ui'
+import { CategoryList, QueueHeader } from './moderation-ui'
 import { ReasonDialog } from './shared'
 
-const mediaCategories = ['porn', 'hentai', 'sexy', 'drawings', 'neutral'] as const
+const mediaCategories = ['porn', 'hentai', 'sexy', 'drawings', 'neutral', ...mediaSignalKinds] as const
+
+type MediaCategory = (typeof mediaCategories)[number]
+
+const isMediaCategory = (value: string): value is MediaCategory =>
+  (mediaCategories as readonly string[]).includes(value)
 
 function useCategoryLabel() {
   const { t } = useTranslation()
   return (category: string) =>
-    (mediaCategories as readonly string[]).includes(category)
-      ? t(`moderation.media.categories.${category as (typeof mediaCategories)[number]}`)
-      : category
+    isMediaCategory(category) ? t(`moderation.media.categories.${category}`) : category
+}
+
+function SignalBlock({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-xs font-medium">{title}</p>
+      {children}
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </div>
+  )
+}
+
+function SignalDetails({ signals }: { signals: MediaSignals }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-2" data-slot="media-signals">
+      {signals.text ? (
+        <SignalBlock title={t('moderation.media.signals.text')} hint={t('moderation.media.signals.textHint')}>
+          <blockquote className="max-w-prose rounded-md border-l-2 bg-muted px-2.5 py-1.5 text-xs break-words whitespace-pre-wrap text-muted-foreground">
+            {signals.text.excerpt}
+          </blockquote>
+          <CategoryList categories={signals.text.categories} />
+        </SignalBlock>
+      ) : null}
+      {signals.qr ? (
+        <SignalBlock title={t('moderation.media.signals.qr')} hint={t('moderation.media.signals.qrHint')}>
+          <ul className="flex flex-col gap-1.5">
+            {signals.qr.map((code, index) => {
+              const name = t('moderation.media.signals.qrItem', { index: index + 1 })
+              return (
+                <li key={index} className="flex flex-col gap-1">
+                  <div className="flex min-w-0 items-start gap-2">
+                    <span
+                      data-slot="qr-payload"
+                      className="min-w-0 flex-1 rounded-md bg-muted px-2.5 py-1.5 text-xs break-all whitespace-pre-wrap text-muted-foreground"
+                    >
+                      {code.payload}
+                    </span>
+                    <CopyButton size="xs" text={code.payload} label={name} />
+                  </div>
+                  {qrFlagged(code) ? (
+                    <CategoryList categories={code.categories} />
+                  ) : (
+                    <p className="text-xs text-muted-foreground">{t('moderation.media.signals.qrClean')}</p>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </SignalBlock>
+      ) : null}
+      {signals.duplicate ? (
+        <p className="text-xs">
+          {t('moderation.media.signals.duplicate', {
+            accounts: formatNumber(signals.duplicate.accounts),
+            count: signals.duplicate.hours,
+          })}
+        </p>
+      ) : null}
+      {signals.blocklist ? (
+        <p className="text-xs">
+          {signals.blocklist.review_id === null
+            ? t('moderation.media.signals.blocklistUnknown')
+            : t('moderation.media.signals.blocklist', { id: signals.blocklist.review_id })}
+        </p>
+      ) : null}
+    </div>
+  )
 }
 
 export function BlurredImage({ review }: { review: Pick<MediaReview, 'bucket' | 'path' | 'object_exists'> }) {
@@ -104,26 +185,33 @@ function MediaCard({
   const { t } = useTranslation()
   const label = useCategoryLabel()
   const uploader = review.uploader.display_name ?? review.uploader.username ?? '–'
+  const signals = mediaSignals(review.signals)
+  const signalHold = isSignalHold(review)
   return (
     <li className="flex flex-col gap-3 border-b py-3 sm:flex-row">
       <BlurredImage review={review} />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-row font-medium">
-            {t('moderation.media.score', {
-              category: label(review.category),
-              score: formatNumber(scorePercent(review.score)),
-            })}
+            {signalHold
+              ? signalReasons(review.category, signals).map(label).join(' · ')
+              : t('moderation.media.score', {
+                  category: label(review.category),
+                  score: formatNumber(scorePercent(review.score)),
+                })}
           </span>
           <ToneBadge tone={statusTone[review.status]}>
             {t(`moderation.media.status.${review.status}`)}
           </ToneBadge>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {topScores(review.scores)
-            .map(([name, value]) => `${label(name)} ${formatNumber(scorePercent(value))}%`)
-            .join(' · ')}
-        </p>
+        {signalHold ? null : (
+          <p className="text-xs text-muted-foreground">
+            {topScores(review.scores)
+              .map(([name, value]) => `${label(name)} ${formatNumber(scorePercent(value))}%`)
+              .join(' · ')}
+          </p>
+        )}
+        {hasSignals(signals) ? <SignalDetails signals={signals} /> : null}
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
           {t('moderation.media.uploadedBy')}
           <button
@@ -190,7 +278,12 @@ function MediaCard({
           </div>
         )}
         <p className="text-xs text-muted-foreground">
-          {t('moderation.media.model', { model: review.model, revision: review.thresholds_revision ?? '–' })}
+          {signalHold
+            ? t('moderation.media.signals.model', { model: review.model })
+            : t('moderation.media.model', {
+                model: review.model,
+                revision: review.thresholds_revision ?? '–',
+              })}
         </p>
       </div>
     </li>

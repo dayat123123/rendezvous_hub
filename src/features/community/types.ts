@@ -365,7 +365,19 @@ export type MediaReview = {
   object_exists: boolean
   uploader: { id: string; username: string | null; display_name: string | null; deleted: boolean }
   used_in: MediaUse[]
+  signals: MediaSignals | null
 }
+
+export type MediaSignalMatch = { action: string; categories: string[] }
+
+export type MediaSignals = {
+  text?: MediaSignalMatch & { excerpt: string }
+  qr?: (MediaSignalMatch & { payload: string })[]
+  duplicate?: { accounts: number; hours: number }
+  blocklist?: { review_id: number | null }
+}
+
+export type MediaSignalKind = 'text' | 'qr' | 'duplicate' | 'blocklisted'
 
 export type MediaPage = { items: MediaReview[]; next_cursor: number | null; pending: number }
 

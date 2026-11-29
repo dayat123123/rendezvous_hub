@@ -12,6 +12,7 @@ const knownCategories = [
   'phone',
   'promotion',
   'other_link',
+  'banned_words',
   'coordinated',
 ] as const
 

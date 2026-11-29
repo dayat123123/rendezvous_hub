@@ -1,4 +1,7 @@
+import { policySignals } from './signals-id'
+
 export const policy = {
+  signals: policySignals,
   title: 'Kebijakan konten',
   subtitle:
     'Aturan keamanan konten komunitas: tautan, kontak, frasa promosi, akun baru, moderasi gambar, dan deteksi manipulasi saham. Berlaku di server untuk semua aplikasi. Semua perubahan tercatat di jejak audit.',
