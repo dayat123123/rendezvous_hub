@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { pollFirstPage } from '@/lib/query-client'
 import type { Json } from '@/types/database'
 
 import { tradeShareApi } from './api'
@@ -40,7 +41,7 @@ export function useTraderList(status: TraderStatus | null) {
     queryFn: ({ pageParam }) => tradeShareApi.list(status, pageParam, TRADE_PAGE_SIZE),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => nextBefore(page, TRADE_PAGE_SIZE, (item) => item.applied_at),
-    refetchInterval: 60_000,
+    refetchInterval: pollFirstPage(60_000),
     placeholderData: (previous) => previous,
   })
 }

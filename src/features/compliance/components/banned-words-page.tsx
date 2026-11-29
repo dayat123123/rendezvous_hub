@@ -7,7 +7,7 @@ import {
   Trash2Icon,
   UploadIcon,
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { memo, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -36,12 +36,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Confirm } from '@/features/nasabah/components/confirm'
+import { Pager } from '@/features/nasabah/components/pager'
+import { slicePage } from '@/features/nasabah/logic'
 import { errorText } from '@/lib/error-text'
 import { format, formatNumber, isoDay, todayInJakarta } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
 import {
   exportSheet,
+  filterWords,
   IMPORT_MAX_ROWS,
   importPreview,
   normalizeWord,
@@ -62,6 +65,8 @@ import type { BannedAction, BannedWord, BannedWordList } from '../types'
 
 const bannedActions: BannedAction[] = ['mask', 'block']
 
+const WORDS_PAGE_SIZE = 100
+
 const statusTone: Record<ImportStatus, string> = {
   new: 'text-success',
   update: 'text-warning',
@@ -72,46 +77,46 @@ const statusTone: Record<ImportStatus, string> = {
 
 function useActionLabel() {
   const { t } = useTranslation()
-  return (action: BannedAction) => t(`compliance.words.actions.${action}`)
+  return useCallback((action: BannedAction) => t(`compliance.words.actions.${action}`), [t])
 }
 
-function ActionCell({ entry }: { entry: BannedWord }) {
+type ChangeAction = (word: string, action: BannedAction) => void
+
+const ActionCell = memo(function ActionCell({
+  word,
+  action,
+  pending,
+  onChange,
+}: {
+  word: string
+  action: BannedAction
+  pending: boolean
+  onChange: ChangeAction
+}) {
   const { t } = useTranslation()
   const label = useActionLabel()
-  const change = useSetBannedWordAction()
   return (
     <Select
-      value={entry.action}
-      disabled={change.isPending}
-      onValueChange={(value) =>
-        change.mutate(
-          { word: entry.word, action: value as BannedAction },
-          {
-            onSuccess: () =>
-              toast.success(
-                t('compliance.words.changed', { word: entry.word, action: label(value as BannedAction) }),
-              ),
-            onError: (error) => toast.error(errorText(error)),
-          },
-        )
-      }
+      value={action}
+      disabled={pending}
+      onValueChange={(value) => onChange(word, value as BannedAction)}
     >
       <SelectTrigger
-        className={cn('h-7 w-28', entry.action === 'block' && 'text-destructive')}
-        aria-label={t('compliance.words.actionFor', { word: entry.word })}
+        className={cn('h-7 w-28', action === 'block' && 'text-destructive')}
+        aria-label={t('compliance.words.actionFor', { word })}
       >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {bannedActions.map((action) => (
-          <SelectItem key={action} value={action}>
-            {label(action)}
+        {bannedActions.map((item) => (
+          <SelectItem key={item} value={item}>
+            {label(item)}
           </SelectItem>
         ))}
       </SelectContent>
     </Select>
   )
-}
+})
 
 function ActionChoice({ value, onChange }: { value: BannedAction; onChange: (value: BannedAction) => void }) {
   const { t } = useTranslation()
@@ -405,7 +410,52 @@ function ImportDialog({ open, list, onClose }: { open: boolean; list: BannedWord
   )
 }
 
-function WordsTable({ words, onDelete }: { words: BannedWord[]; onDelete: (entry: BannedWord) => void }) {
+const WordRow = memo(function WordRow({
+  entry,
+  pending,
+  onChangeAction,
+  onDelete,
+}: {
+  entry: BannedWord
+  pending: boolean
+  onChangeAction: ChangeAction
+  onDelete: (entry: BannedWord) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <TableRow>
+      <TableCell className="font-medium break-all">{entry.word}</TableCell>
+      <TableCell>
+        <ActionCell word={entry.word} action={entry.action} pending={pending} onChange={onChangeAction} />
+      </TableCell>
+      <TableCell className="tabular text-xs text-muted-foreground">
+        {format(entry.created_at, 'd MMM yyyy')}
+      </TableCell>
+      <TableCell>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t('compliance.words.deleteLabel', { word: entry.word })}
+          onClick={() => onDelete(entry)}
+        >
+          <Trash2Icon />
+        </Button>
+      </TableCell>
+    </TableRow>
+  )
+})
+
+function WordsTable({
+  words,
+  pendingWord,
+  onChangeAction,
+  onDelete,
+}: {
+  words: BannedWord[]
+  pendingWord: string | null
+  onChangeAction: ChangeAction
+  onDelete: (entry: BannedWord) => void
+}) {
   const { t } = useTranslation()
   return (
     <Table>
@@ -421,25 +471,13 @@ function WordsTable({ words, onDelete }: { words: BannedWord[]; onDelete: (entry
       </TableHeader>
       <TableBody>
         {words.map((entry) => (
-          <TableRow key={entry.word}>
-            <TableCell className="font-medium break-all">{entry.word}</TableCell>
-            <TableCell>
-              <ActionCell entry={entry} />
-            </TableCell>
-            <TableCell className="tabular text-xs text-muted-foreground">
-              {format(entry.created_at, 'd MMM yyyy')}
-            </TableCell>
-            <TableCell>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={t('compliance.words.deleteLabel', { word: entry.word })}
-                onClick={() => onDelete(entry)}
-              >
-                <Trash2Icon />
-              </Button>
-            </TableCell>
-          </TableRow>
+          <WordRow
+            key={entry.word}
+            entry={entry}
+            pending={pendingWord === entry.word}
+            onChangeAction={onChangeAction}
+            onDelete={onDelete}
+          />
         ))}
       </TableBody>
     </Table>
@@ -451,19 +489,32 @@ export function BannedWordsPage({ embedded = false }: { embedded?: boolean }) {
   const label = useActionLabel()
   const list = useBannedWords()
   const remove = useDeleteBannedWord()
+  const change = useSetBannedWordAction()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'all' | BannedAction>('all')
+  const [page, setPage] = useState(1)
   const [adding, setAdding] = useState(false)
   const [importing, setImporting] = useState(false)
   const [removing, setRemoving] = useState<BannedWord | null>(null)
   const [exporting, setExporting] = useState(false)
-  const words = list.data?.words ?? []
-  const needle = normalizeWord(query)
-  const shown = words.filter(
-    (entry) =>
-      (filter === 'all' || entry.action === filter) && (needle === '' || entry.word.includes(needle)),
+  const words = useMemo(() => list.data?.words ?? [], [list.data])
+  const needle = useDeferredValue(normalizeWord(query))
+  const shown = useMemo(() => filterWords(words, filter, needle), [words, filter, needle])
+  const visible = slicePage(
+    shown,
+    Math.min(page, Math.max(1, Math.ceil(shown.length / WORDS_PAGE_SIZE))),
+    WORDS_PAGE_SIZE,
   )
   const full = list.data ? words.length >= list.data.limit : false
+  const { mutateAsync: changeAction, isPending: changing, variables: changingTo } = change
+  const onChangeAction = useCallback<ChangeAction>(
+    (word, action) =>
+      void changeAction({ word, action }).then(
+        () => toast.success(t('compliance.words.changed', { word, action: label(action) })),
+        (error: unknown) => toast.error(errorText(error)),
+      ),
+    [changeAction, t, label],
+  )
 
   const download = async () => {
     setExporting(true)
@@ -518,7 +569,11 @@ export function BannedWordsPage({ embedded = false }: { embedded?: boolean }) {
           <ToggleGroup
             type="single"
             value={filter}
-            onValueChange={(value) => value && setFilter(value as 'all' | BannedAction)}
+            onValueChange={(value) => {
+              if (!value) return
+              setFilter(value as 'all' | BannedAction)
+              setPage(1)
+            }}
             aria-label={t('compliance.words.filterLabel')}
           >
             <ToggleGroupItem value="all">{t('compliance.words.filterAll')}</ToggleGroupItem>
@@ -533,7 +588,10 @@ export function BannedWordsPage({ embedded = false }: { embedded?: boolean }) {
             <Input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setPage(1)
+              }}
               placeholder={t('compliance.words.search')}
               aria-label={t('compliance.words.search')}
               className="h-8 pl-8"
@@ -551,7 +609,25 @@ export function BannedWordsPage({ embedded = false }: { embedded?: boolean }) {
         </div>
         {list.data ? (
           shown.length > 0 ? (
-            <WordsTable words={shown} onDelete={setRemoving} />
+            <div className="flex flex-col gap-3">
+              <WordsTable
+                words={visible.rows}
+                pendingWord={changing ? (changingTo?.word ?? null) : null}
+                onChangeAction={onChangeAction}
+                onDelete={setRemoving}
+              />
+              {visible.totalPages > 1 ? (
+                <Pager
+                  page={visible.page}
+                  totalPages={visible.totalPages}
+                  summary={t('compliance.words.matching', {
+                    count: shown.length,
+                    total: formatNumber(shown.length),
+                  })}
+                  onPage={setPage}
+                />
+              ) : null}
+            </div>
           ) : (
             <p className="border-y py-6 text-center text-row text-muted-foreground">
               {words.length === 0 ? t('compliance.words.empty') : t('compliance.words.noMatch')}

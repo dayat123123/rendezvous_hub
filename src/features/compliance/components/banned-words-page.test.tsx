@@ -188,4 +188,30 @@ describe('BannedWordsPage', () => {
     expect(workbook.map((sheet) => sheet.sheet)).toEqual(['Kata terlarang', 'Petunjuk'])
     expect(workbook[0]?.data).toEqual([['Kata', 'Aksi']])
   })
+
+  it('shows long lists a page at a time and goes back to the first page on a new search', async () => {
+    const user = userEvent.setup()
+    vi.mocked(complianceApi.bannedWords).mockResolvedValue({
+      limit: 2000,
+      words: Array.from({ length: 150 }, (_, index) => ({
+        word: `kata${String(index).padStart(3, '0')}`,
+        action: 'mask' as const,
+        created_at: '2026-11-01T02:00:00.000Z',
+      })),
+    })
+    renderWithProviders(<BannedWordsPage />, kirana)
+
+    expect(await screen.findByText('150 kata cocok')).toBeVisible()
+    expect(rows()).toHaveLength(100)
+    expect(rows()[0]).toBe('kata000')
+
+    await user.click(screen.getByRole('button', { name: 'Halaman berikutnya' }))
+    expect(rows()).toHaveLength(50)
+    expect(rows()[0]).toBe('kata100')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Cari kata' }), 'kata01')
+    await waitFor(() => expect(rows()).toHaveLength(10))
+    expect(rows()[0]).toBe('kata010')
+    expect(screen.queryByRole('button', { name: 'Halaman berikutnya' })).not.toBeInTheDocument()
+  })
 })

@@ -147,23 +147,21 @@ export function TicketColumn() {
   const worker = worksTickets(agent)
   const now = useNow()
   const density = usePreferences((state) => state.density)
-  const {
-    tab: chosen,
-    filter,
-    query,
-    selectedId,
-    leaving,
-    setTab,
-    setFilter,
-    setQuery,
-    select,
-  } = useTicketUi()
+  const chosen = useTicketUi((state) => state.tab)
+  const filter = useTicketUi((state) => state.filter)
+  const query = useTicketUi((state) => state.query)
+  const selectedId = useTicketUi((state) => state.selectedId)
+  const leaving = useTicketUi((state) => state.leaving)
+  const setTab = useTicketUi((state) => state.setTab)
+  const setFilter = useTicketUi((state) => state.setFilter)
+  const setQuery = useTicketUi((state) => state.setQuery)
+  const select = useTicketUi((state) => state.select)
   const lists = useTicketLists()
   const topics = useTopics()
   const topicName = useTopicName()
   const search = useDebounced(query.trim(), 300)
   const results = useTicketSearch(search)
-  const claim = useClaimTicket()
+  const { mutate: claimTicket, isPending: claiming, variables: claimingId } = useClaimTicket()
   const data = lists.data ?? emptyLists
   const searching = search.length >= 2
   const available = ticketTabs(agent)
@@ -201,9 +199,15 @@ export function TicketColumn() {
   )
   const claimSelected = useCallback(() => {
     const ticket = tickets.find((item) => item.id === selectedId)
-    if (ticket?.status !== 'open' || claim.isPending) return
-    if (guard('claim')) claim.mutate(ticket.id)
-  }, [tickets, selectedId, guard, claim])
+    if (ticket?.status !== 'open' || claiming) return
+    if (guard('claim')) claimTicket(ticket.id)
+  }, [tickets, selectedId, guard, claiming, claimTicket])
+  const claimRow = useCallback(
+    (ticketId: string) => {
+      if (guard('claim')) claimTicket(ticketId)
+    },
+    [guard, claimTicket],
+  )
   useCommandHandler(
     'next',
     useCallback(() => move(1), [move]),
@@ -371,18 +375,11 @@ export function TicketColumn() {
                     meId={agent.id}
                     showOwner={tab === 'all_active' || searching}
                     leavingName={leaving[ticket.id]}
-                    claim={
-                      worker && ticket.status === 'open'
-                        ? {
-                            blocked: !canClaim,
-                            pending: claim.isPending && claim.variables === ticket.id,
-                            onClaim: () => {
-                              if (guard('claim')) claim.mutate(ticket.id)
-                            },
-                          }
-                        : undefined
-                    }
-                    onSelect={() => select(ticket.id)}
+                    claimable={worker && ticket.status === 'open'}
+                    claimBlocked={!canClaim}
+                    claimPending={claiming && claimingId === ticket.id}
+                    onClaim={claimRow}
+                    onSelect={select}
                   />
                 </div>
               )

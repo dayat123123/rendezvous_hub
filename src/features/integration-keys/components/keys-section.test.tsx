@@ -462,6 +462,19 @@ describe('IntegrationKeysSection', () => {
     expect(within(secret).queryByRole('region', { name: 'Cara mengirim riset' })).not.toBeInTheDocument()
   })
 
+  it('loads the API documentation view on demand with every endpoint', async () => {
+    const user = userEvent.setup()
+    renderSection()
+
+    const views = await screen.findByRole('region', { name: 'Panduan dan statistik' })
+    expect(within(views).queryByRole('heading', { name: 'Dokumentasi API' })).not.toBeInTheDocument()
+    await user.click(within(views).getByRole('radio', { name: 'Dokumentasi API' }))
+    expect(await within(views).findByRole('heading', { name: 'Dokumentasi API' })).toBeInTheDocument()
+    expect(within(views).getByText(/Rujukan semua endpoint integrasi/)).toBeInTheDocument()
+    expect(within(views).getByRole('region', { name: 'Harga harian' })).toBeInTheDocument()
+    expect(within(views).queryByText('Statistik notifikasi & bot')).not.toBeInTheDocument()
+  })
+
   it('shows no health usage for a key without the health scope', async () => {
     const user = userEvent.setup()
     vi.mocked(integrationKeysApi.create).mockResolvedValue({ key: notifyKey, secret: SECRET })

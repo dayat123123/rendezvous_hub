@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import {
   ActivityIcon,
+  BookOpenIcon,
   ChartCandlestickIcon,
   FileChartColumnIcon,
   KeyRoundIcon,
@@ -10,11 +11,12 @@ import {
   PlusIcon,
   Trash2Icon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { CopyButton } from '@/components/copy-button'
+import { ListSkeleton } from '@/components/states'
 import { ReasonDialog } from '@/components/reason-dialog'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/controls'
@@ -44,9 +46,11 @@ import { REVOKE_REASON_MAX, REVOKE_REASON_MIN, type IntegrationKey, type KeyStat
 import { BroadcastsDialog } from './broadcasts-dialog'
 import { HealthUsage } from './health-usage'
 import { KeyDialog, SecretDialog, type Revealed } from './key-dialog'
-import { KeyStatsCard } from './key-stats'
 import { MarketUsage } from './market-usage'
 import { ResearchUsage } from './research-usage'
+
+const KeyStatsCard = lazy(() => import('./key-stats').then((module) => ({ default: module.KeyStatsCard })))
+const ApiDocs = lazy(() => import('./api-docs').then((module) => ({ default: module.ApiDocs })))
 
 const statusTone: Record<KeyStatus, 'ok' | 'warn' | 'neutral'> = {
   active: 'ok',
@@ -254,7 +258,7 @@ function HelpCard() {
   )
 }
 
-const views = ['notify', 'health', 'research', 'market'] as const
+const views = ['notify', 'health', 'research', 'market', 'docs'] as const
 type View = (typeof views)[number]
 
 function DeleteKeyDialog({ item, onClose }: { item: IntegrationKey | null; onClose: () => void }) {
@@ -327,12 +331,18 @@ function UsageViews() {
             <ChartCandlestickIcon aria-hidden="true" />
             {t('platform.keys.views.market')}
           </ToggleGroupItem>
+          <ToggleGroupItem value="docs">
+            <BookOpenIcon aria-hidden="true" />
+            {t('platform.keys.views.docs')}
+          </ToggleGroupItem>
         </ToggleGroup>
         <p className="max-w-3xl text-row text-muted-foreground">{t(`platform.keys.views.${view}Hint`)}</p>
       </div>
       {view === 'notify' ? (
         <>
-          <KeyStatsCard />
+          <Suspense fallback={<ListSkeleton rows={3} />}>
+            <KeyStatsCard />
+          </Suspense>
           <HelpCard />
         </>
       ) : null}
@@ -367,6 +377,11 @@ function UsageViews() {
             {t('platform.keys.market.open')}
           </Link>
         </SettingsCard>
+      ) : null}
+      {view === 'docs' ? (
+        <Suspense fallback={<ListSkeleton rows={4} />}>
+          <ApiDocs />
+        </Suspense>
       ) : null}
     </section>
   )

@@ -72,6 +72,9 @@ export const platform = {
       market: 'Harga harian',
       marketHint:
         'Alamat endpoint, aturan, dan contoh request untuk key dengan izin Kirim harga harian. Status data harga dan ide dipantau di Komunitas → Jejak ide.',
+      docs: 'Dokumentasi API',
+      docsHint:
+        'Rujukan semua endpoint integrasi untuk tim yang membangun sistem pengirim: alamat, izin, body request, contoh curl, jawaban, dan kode galat.',
     },
     revokeLabel: 'Cabut {{name}}',
     revokeTitle: 'Cabut API key {{name}}?',
@@ -202,6 +205,33 @@ export const platform = {
         'Ganti <API_KEY> dengan key berawalan oik_ yang ditampilkan saat key dibuat. Untuk PowerShell, simpan body di prices.json.',
       open: 'Buka Komunitas → Jejak ide',
       secretTitle: 'Cara mengirim harga harian',
+    },
+    docs: {
+      title: 'Dokumentasi API',
+      subtitle:
+        'Semua endpoint integrasi beserta izin yang dibutuhkan, contoh request dan jawaban, perintah curl siap pakai, dan kode galat.',
+      introBase: 'Semua endpoint server-ke-server berada di bawah {{url}}.',
+      introAuth:
+        'Setiap request mengirim header Authorization: Bearer oik_… dengan API key yang dibuat di halaman ini. Key harus punya izin yang diminta endpoint.',
+      introBackend:
+        'Pakai key hanya dari backend atau skrip di mesin tepercaya, jangan dari browser atau aplikasi HP.',
+      introCurl:
+        'Contoh curl membaca key dari variabel lingkungan INTEGRATION_KEY. Ganti $ID dengan id dari jawaban sebelumnya.',
+      introSpec:
+        'Kontrak lengkap: docs/api/integrasi.openapi.yaml di repo server. Versi katalog {{version}}.',
+      filter: 'Tampilkan',
+      allTags: 'Semua endpoint ({{total}})',
+      url: 'Alamat endpoint',
+      scope: 'Izin yang dibutuhkan',
+      guide: 'Panduan',
+      body: 'Body request',
+      noBody: 'Tanpa body request.',
+      binaryBody: 'Body: file biner ({{type}}), dikirim apa adanya, bukan JSON atau multipart.',
+      curl: 'Contoh curl',
+      response: 'Contoh jawaban',
+      errors: 'Kode galat',
+      status: 'Status HTTP',
+      codes: 'Kode',
     },
     stats: {
       title: 'Statistik notifikasi & bot',

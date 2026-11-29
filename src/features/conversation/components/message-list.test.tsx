@@ -329,6 +329,7 @@ describe('MessageList navigation', () => {
       await screen.findByText('Pesan b39')
 
       scrollTo(2000)
+      act(() => void vi.advanceTimersByTime(16))
       expect(pill()).toHaveTextContent(days[0]?.kind === 'day' ? days[0].label : '')
       expect(pill()).toHaveClass('opacity-100')
 

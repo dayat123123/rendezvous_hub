@@ -19,3 +19,12 @@ export function createQueryClient() {
     },
   })
 }
+
+type PagedQuery = { state: { data?: { pages: readonly unknown[] } } }
+
+export const loadedMore = (query: PagedQuery) => (query.state.data?.pages.length ?? 0) > 1
+
+export const pollFirstPage =
+  (intervalMs: number) =>
+  (query: PagedQuery): number | false =>
+    loadedMore(query) ? false : intervalMs

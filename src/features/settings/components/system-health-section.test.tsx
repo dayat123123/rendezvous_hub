@@ -32,11 +32,11 @@ beforeEach(() => {
 })
 
 describe('SystemHealthSection', () => {
-  it('opens on the service map and leaves Backup and Alert to their own settings sections', () => {
+  it('opens on the service map and leaves Backup and Alert to their own settings sections', async () => {
     renderWithProviders(<SystemHealthSection />, monitorFixture)
 
     expect(screen.getByRole('heading', { name: 'Kesehatan sistem' })).toBeInTheDocument()
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+    expect((await screen.findAllByRole('tab')).map((tab) => tab.textContent)).toEqual([
       'Peta layanan',
       'Status',
       'Restart otomatis',
@@ -49,7 +49,7 @@ describe('SystemHealthSection', () => {
     router.search = { tab: 'healer' }
     renderWithProviders(<SystemHealthSection />, monitorFixture)
 
-    expect(screen.getByText('healer-tab')).toBeVisible()
+    expect(await screen.findByText('healer-tab')).toBeVisible()
     await user.click(screen.getByRole('tab', { name: 'Status' }))
     expect(router.navigate).toHaveBeenCalledWith({
       to: '/settings',

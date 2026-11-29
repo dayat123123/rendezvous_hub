@@ -1,5 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { pollFirstPage } from '@/lib/query-client'
+
 import { ROOM_MOD_PAGE, roomModeratorsApi } from './api'
 import type { RoomModActionCursor, RoomModSettings } from './types'
 
@@ -43,7 +45,8 @@ export function useRoomModActions(code: string | null) {
       return page.items.length >= ROOM_MOD_PAGE && last ? { created_at: last.created_at, id: last.id } : null
     },
     retry: false,
-    ...live,
+    staleTime: live.staleTime,
+    refetchInterval: pollFirstPage(live.refetchInterval),
   })
 }
 

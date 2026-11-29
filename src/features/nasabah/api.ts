@@ -40,19 +40,23 @@ async function collectOnlineUsers(search: Record<string, string>) {
   return { rows: [first, ...rest].flatMap((part) => part.rows), limited: first.totalPages > SEARCH_MAX_PAGES }
 }
 
+async function searchOnlineUsers(query: string): Promise<{ rows: OnlineUser[]; limited: boolean }> {
+  const found = await Promise.all(userSearches(query).map(collectOnlineUsers))
+  return {
+    rows: mergeUserSearch(
+      query,
+      found.map((part) => part.rows),
+    ),
+    limited: found.some((part) => part.limited),
+  }
+}
+
 export const nasabahApi = {
+  searchUsers: searchOnlineUsers,
   users: async (page: number, query: string): Promise<Page<OnlineUser>> => {
     if (!query.trim()) return onlineUserPage(page, PAGE_SIZE)
-    const found = await Promise.all(userSearches(query).map(collectOnlineUsers))
-    return slicePage(
-      mergeUserSearch(
-        query,
-        found.map((part) => part.rows),
-      ),
-      page,
-      PAGE_SIZE,
-      found.some((part) => part.limited),
-    )
+    const { rows, limited } = await searchOnlineUsers(query)
+    return slicePage(rows, page, PAGE_SIZE, limited)
   },
   duplicates: async () => (await gatewayRequest<{ data: Duplicates }>('GET', '/online/duplicates')).data,
   ticketLogin: (ticketId: string) => rpc<TicketLogin>('ticket_customer_login', { p_ticket_id: ticketId }),

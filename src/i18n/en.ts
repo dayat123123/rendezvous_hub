@@ -1556,6 +1556,8 @@ export const en: Translation = {
       changed: 'Action for “{{word}}” changed to {{action}}',
       empty: 'No banned words yet.',
       noMatch: 'No matching words.',
+      matching_one: '{{total}} matching word',
+      matching_other: '{{total}} matching words',
       exists: 'This word is already on the list.',
       addTitle: 'Add banned word',
       wordLabel: 'Word or phrase',

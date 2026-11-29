@@ -13,10 +13,20 @@ onSignedOut(() => {
   usePending.getState().clear()
 })
 
+const guardKey = (agent: AgentProfile) =>
+  JSON.stringify([
+    agent.id,
+    agent.roles,
+    agent.nasabah_permissions,
+    agent.community_permissions,
+    agent.trade_permissions,
+  ])
+
 export function Workspace({ agent }: { agent: AgentProfile }) {
   const [router] = useState(() => createAppRouter(agent))
+  const guards = guardKey(agent)
   useEffect(() => {
     void router.invalidate()
-  }, [router, agent])
+  }, [router, guards])
   return <RouterProvider router={router} context={{ agent }} />
 }

@@ -240,9 +240,10 @@ function Conversation({
     'transfer',
     useMemo(() => (owner ? () => setAction('transfer') : null), [owner]),
   )
+  const waitMutate = wait.mutate
   useCommandHandler(
     'waitCustomer',
-    useMemo(() => (owner ? () => wait.mutate(undefined) : null), [owner, wait]),
+    useMemo(() => (owner ? () => waitMutate(undefined) : null), [owner, waitMutate]),
   )
 
   const discard = useCallback((item: PendingMessage) => {

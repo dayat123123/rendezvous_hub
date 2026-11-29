@@ -121,7 +121,7 @@ describe('SettingsPage', () => {
     expect(router.navigate).toHaveBeenCalledWith({ to: '/settings', search: { section: 'appIntegration' } })
   })
 
-  it('opens the section named in the address', () => {
+  it('opens the section named in the address', async () => {
     router.search = { section: 'appIntegration' }
     renderWithProviders(<SettingsPage />, ready)
 
@@ -130,15 +130,15 @@ describe('SettingsPage', () => {
       'aria-current',
       'page',
     )
-    expect(screen.getByText('app-integration-section')).toBeVisible()
+    expect(await screen.findByText('app-integration-section')).toBeVisible()
   })
 
-  it('opens Relay Trade from the address used by Sistem → Relay Trade', () => {
+  it('opens Relay Trade from the address used by Sistem → Relay Trade', async () => {
     router.search = { section: 'tradeRelay' }
     renderWithProviders(<SettingsPage />, ready)
 
     expect(screen.getByRole('button', { name: 'Relay Trade' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByText('relay-settings-section')).toBeVisible()
+    expect(await screen.findByText('relay-settings-section')).toBeVisible()
   })
 
   it('falls back to Akun CS for an unknown section', () => {

@@ -21,8 +21,11 @@ type Props = {
   meId: string
   showOwner: boolean
   leavingName?: string
-  claim?: { blocked: boolean; pending: boolean; onClaim: () => void }
-  onSelect: () => void
+  claimable?: boolean
+  claimBlocked?: boolean
+  claimPending?: boolean
+  onClaim?: (ticketId: string) => void
+  onSelect: (ticketId: string) => void
 }
 
 export const TicketRow = memo(function TicketRow({
@@ -35,7 +38,10 @@ export const TicketRow = memo(function TicketRow({
   meId,
   showOwner,
   leavingName,
-  claim,
+  claimable = false,
+  claimBlocked = false,
+  claimPending = false,
+  onClaim,
   onSelect,
 }: Props) {
   const { t } = useTranslation()
@@ -64,7 +70,7 @@ export const TicketRow = memo(function TicketRow({
       ) : null}
       <button
         type="button"
-        onClick={onSelect}
+        onClick={() => onSelect(ticket.id)}
         aria-current={selected ? 'true' : undefined}
         aria-label={`${ticket.ticket_number} · ${name}${ticket.guest ? ` (${t('tickets.guest')})` : ''} · ${topicName}`}
         className="absolute inset-0 z-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
@@ -115,7 +121,7 @@ export const TicketRow = memo(function TicketRow({
           />
         ) : null}
       </div>
-      {claim ? (
+      {claimable && onClaim ? (
         <Button
           size="xs"
           variant="outline"
@@ -124,13 +130,13 @@ export const TicketRow = memo(function TicketRow({
             selected && 'opacity-100',
             'data-[blocked=true]:text-muted-foreground',
           )}
-          disabled={claim.pending}
-          data-blocked={claim.blocked || undefined}
-          onClick={claim.onClaim}
+          disabled={claimPending}
+          data-blocked={claimBlocked || undefined}
+          onClick={() => onClaim(ticket.id)}
           aria-label={`${t('tickets.claim')} ${ticket.ticket_number}`}
         >
-          {claim.pending ? <LoaderCircleIcon className="animate-spin" /> : null}
-          {claim.pending ? t('tickets.claiming') : t('tickets.claim')}
+          {claimPending ? <LoaderCircleIcon className="animate-spin" /> : null}
+          {claimPending ? t('tickets.claiming') : t('tickets.claim')}
         </Button>
       ) : null}
     </div>

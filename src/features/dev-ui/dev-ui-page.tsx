@@ -293,7 +293,8 @@ function ThemeColumn({ theme }: { theme: ThemeName }) {
               late={15}
               meId={sampleAgent.id}
               showOwner={false}
-              claim={item.claimable ? { blocked: false, pending: false, onClaim: noop } : undefined}
+              claimable={item.claimable === true}
+              onClaim={noop}
               onSelect={noop}
             />
           ))}

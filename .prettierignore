@@ -7,3 +7,4 @@ package-lock.json
 src/types/database.ts
 public/env.js
 e2e-artifacts
+src/features/integration-keys/api-catalog.json

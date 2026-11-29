@@ -11,11 +11,14 @@ import {
   type DailyIntegration,
   type KeyDailyRow,
   keyScopes,
+  type ApiOperation,
+  type ApiTagGroup,
   type IntegrationBroadcast,
   type IntegrationKey,
   type KeyDraft,
   type KeyScope,
   type LocalizedText,
+  type TextPart,
 } from './types'
 
 export type KeyField = 'name' | 'scopes' | 'official' | 'rate' | 'cidrs'
@@ -204,6 +207,84 @@ export function marketExamples(baseUrl: string, secret = '<API_KEY>') {
     body: JSON.stringify(marketSample, null, 2),
   }
 }
+
+export function joinUrl(baseUrl: string, path: string) {
+  return `${baseUrl.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`
+}
+
+export function groupByTag(operations: readonly ApiOperation[]): ApiTagGroup[] {
+  const groups = new Map<string, ApiOperation[]>()
+  for (const operation of operations) {
+    const list = groups.get(operation.tag)
+    if (list) list.push(operation)
+    else groups.set(operation.tag, [operation])
+  }
+  return [...groups].map(([tag, items]) => ({ tag, operations: items }))
+}
+
+export const isKeyScope = (scope: string): scope is KeyScope =>
+  (keyScopes as readonly string[]).includes(scope)
+
+export const isJsonType = (type: string | null) =>
+  type !== null && /^application\/(?:[\w.+-]+\+)?json$/.test(type)
+
+const sampleFiles: Record<string, string> = {
+  'application/zip': 'instance.zip',
+  'application/pdf': 'dokumen.pdf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'dokumen.xlsx',
+}
+
+export const sampleFile = (type: string) => sampleFiles[type] ?? 'file.bin'
+
+const shellQuote = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`
+
+const shellPath = (path: string) =>
+  path.replace(/\{([^}]+)\}/g, (_, name: string) => `$${name.toUpperCase().replace(/\W/g, '_')}`)
+
+export function operationCurl(baseUrl: string, operation: ApiOperation) {
+  const method = operation.method.toUpperCase()
+  const url = joinUrl(baseUrl, shellPath(operation.path))
+  const lines = [
+    method === 'GET' ? `curl -sS "${url}"` : `curl -sS -X ${method} "${url}"`,
+    '  -H "Authorization: Bearer $INTEGRATION_KEY"',
+  ]
+  const type = operation.request_type
+  if (type !== null) {
+    lines.push(`  -H "Content-Type: ${type}"`)
+    if (isJsonType(type)) {
+      lines.push(`  -d ${shellQuote(JSON.stringify(operation.request_example ?? {}))}`)
+    } else {
+      lines.push(`  --data-binary @${sampleFile(type)}`)
+    }
+  }
+  return lines.join(' \\\n')
+}
+
+export const prettyJson = (value: unknown) => JSON.stringify(value, null, 2)
+
+export function textParagraphs(text: string) {
+  return text
+    .split(/\r?\n\s*\r?\n/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+}
+
+export function inlineCode(text: string): TextPart[] {
+  const parts: TextPart[] = []
+  let last = 0
+  for (const match of text.matchAll(/`([^`\n]+)`/g)) {
+    if (match.index > last) parts.push({ code: false, text: text.slice(last, match.index) })
+    parts.push({ code: true, text: match[1] ?? '' })
+    last = match.index + match[0].length
+  }
+  if (last < text.length) parts.push({ code: false, text: text.slice(last) })
+  return parts
+}
+
+export const errorRows = (errors: Record<string, string[]>) =>
+  Object.entries(errors)
+    .map(([status, codes]) => ({ status, codes }))
+    .sort((a, b) => Number(a.status) - Number(b.status))
 
 export const showsBroadcasts = (scopes: readonly string[]) => scopes.includes('notify')
 
