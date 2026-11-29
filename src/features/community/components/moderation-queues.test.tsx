@@ -88,6 +88,29 @@ const review: MediaReview = {
   object_exists: true,
   uploader: { id: 'u-1', username: 'baru_123', display_name: 'Baru', deleted: false },
   used_in: [{ type: 'post', id: 'post-8', created_at: '2026-11-03T02:01:00.000Z', deleted: false }],
+  signals: null,
+}
+
+const signalReview: MediaReview = {
+  ...review,
+  id: 42,
+  path: 'posts/u-1/promo.jpg',
+  category: 'text',
+  score: 1,
+  scores: { text: 1, qr: 1 },
+  model: 'image-signals@1',
+  thresholds_revision: null,
+  signals: {
+    text: {
+      excerpt: 'Gabung grup VIP <b>WA</b> 0812 3456 7890',
+      action: 'hold',
+      categories: ['phone', 'banned_words'],
+    },
+    qr: [
+      { payload: 'https://judi-baru.com/daftar', action: 'block', categories: ['gambling'] },
+      { payload: 'halo apa kabar', action: 'allow', categories: [] },
+    ],
+  },
 }
 
 const appeal: Appeal = {
@@ -270,6 +293,9 @@ describe('moderation queues', () => {
     expect(frame).toHaveAttribute('data-state', 'blurred')
 
     expect(screen.getByText('Pornografi 71%')).toBeVisible()
+    expect(screen.getByText('Pornografi 71% · Seksi 20% · Netral 9%')).toBeVisible()
+    expect(screen.getByText('Model nsfw-mobilenet-v2 · revisi ambang 4')).toBeVisible()
+    expect(container.querySelector('[data-slot="media-signals"]')).toBeNull()
     expect(screen.getByText('Postingan')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Hapus gambar' }))
     const dialog = screen.getByRole('dialog', { name: 'Hapus gambar ini?' })
@@ -278,6 +304,65 @@ describe('moderation queues', () => {
     await user.type(within(dialog).getByLabelText('Alasan'), 'Pornografi')
     await user.click(within(dialog).getByRole('button', { name: 'Hapus gambar' }))
     await waitFor(() => expect(communityApi.decideMedia).toHaveBeenCalledWith(41, 'remove', 'Pornografi'))
+  })
+
+  it('explains images held for text and QR codes without NSFW scores', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    vi.mocked(communityApi.media).mockResolvedValue({ items: [signalReview], next_cursor: null, pending: 1 })
+    const { container } = render(<ModerationTab queue="media" />)
+
+    expect(await screen.findByText('Teks dalam gambar · QR code')).toBeVisible()
+    expect(screen.queryByText(/100%/)).toBeNull()
+    expect(screen.queryByText(/revisi ambang/)).toBeNull()
+    expect(screen.getByText('Pemeriksa image-signals@1')).toBeVisible()
+
+    const excerpt = screen.getByText('Gabung grup VIP <b>WA</b> 0812 3456 7890')
+    expect(excerpt.tagName).toBe('BLOCKQUOTE')
+    expect(excerpt.querySelector('b')).toBeNull()
+    expect(screen.getByText('Nomor HP')).toBeVisible()
+    expect(screen.getByText('Kata terlarang')).toBeVisible()
+
+    const payload = screen.getByText('https://judi-baru.com/daftar')
+    expect(payload.closest('a')).toBeNull()
+    expect(container.querySelector('a[href*="judi-baru"]')).toBeNull()
+    expect(screen.getByText('Judi')).toBeVisible()
+    expect(screen.getByText('halo apa kabar')).toBeVisible()
+    expect(screen.getByText('Tidak memicu kebijakan')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Salin: QR 1' }))
+    expect(writeText).toHaveBeenCalledWith('https://judi-baru.com/daftar')
+  })
+
+  it('explains repeated images and images that look like removed ones', async () => {
+    vi.mocked(communityApi.media).mockResolvedValue({
+      items: [
+        {
+          ...signalReview,
+          id: 43,
+          category: 'duplicate',
+          scores: { duplicate: 1 },
+          signals: { duplicate: { accounts: 4, hours: 24 } },
+        },
+        {
+          ...signalReview,
+          id: 44,
+          category: 'blocklisted',
+          scores: { blocklisted: 1 },
+          signals: { blocklist: { review_id: 17 } },
+        },
+      ],
+      next_cursor: null,
+      pending: 2,
+    })
+    render(<ModerationTab queue="media" />)
+
+    expect(await screen.findByText('Gambar berulang')).toBeVisible()
+    expect(screen.getByText('Diunggah 4 akun dalam 24 jam')).toBeVisible()
+    expect(screen.getByText('Mirip gambar yang dihapus')).toBeVisible()
+    expect(screen.getByText('Mirip gambar yang pernah dihapus (tinjauan #17)')).toBeVisible()
+    expect(screen.queryByText(/100%/)).toBeNull()
   })
 
   it('blocks the original decider from deciding an appeal and lets another moderator decide', async () => {

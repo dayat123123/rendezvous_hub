@@ -1,7 +1,9 @@
 import type { Translated } from '../id'
 import type { policy as source } from './id'
+import { policySignals } from './signals-en'
 
 export const policy: Translated<typeof source> = {
+  signals: policySignals,
   title: 'Content policy',
   subtitle:
     'Community content safety rules: links, contacts, promotion phrases, new accounts, image moderation, and stock manipulation detection. Enforced on the server for every app. Every change is recorded in the audit trail.',

@@ -10,6 +10,7 @@ import { policyVersionsApi } from '@/features/compliance/policy-versions/api'
 import type { PolicyState } from '@/features/compliance/policy-versions/types'
 
 import { contentPolicyApi } from '../api'
+import { mediaSignalsView } from '../media-signals'
 import type { ContentRules, ImageThresholds } from '../types'
 import { DomainsTab } from './domains-tab'
 import { ImagesTab } from './images-tab'
@@ -33,6 +34,8 @@ vi.mock('../api', () => ({
     test: vi.fn(),
     imageThresholds: vi.fn(),
     setImageThresholds: vi.fn(),
+    mediaSignals: vi.fn(),
+    setMediaSignals: vi.fn(),
     manipulation: vi.fn(),
     setManipulation: vi.fn(),
   },
@@ -141,6 +144,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(contentPolicyApi.rules).mockResolvedValue(rules)
   vi.mocked(contentPolicyApi.imageThresholds).mockResolvedValue(thresholds)
+  vi.mocked(contentPolicyApi.mediaSignals).mockResolvedValue(mediaSignalsView({}))
   vi.mocked(policyVersionsApi.state).mockResolvedValue(idleState)
 })
 

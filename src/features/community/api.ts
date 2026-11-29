@@ -214,6 +214,7 @@ export const communityApi = {
         used_in: item.used_in ?? [],
         stripped: item.stripped ?? [],
         scores: item.scores ?? {},
+        signals: item.signals ?? null,
       })),
     }
   },

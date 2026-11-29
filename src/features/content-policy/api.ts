@@ -1,6 +1,7 @@
 import { policyCall } from '@/features/compliance/policy-versions/api'
 import { rpc } from '@/lib/supabase'
 
+import { mediaSignalsView, type MediaSignalsConfig } from './media-signals'
 import type {
   BlockedDraft,
   ContentAction,
@@ -80,6 +81,9 @@ export const contentPolicyApi = {
     })
     return { ...raw, thresholds: raw.thresholds ?? {}, categories: raw.categories ?? [] }
   },
+  mediaSignals: async () => mediaSignalsView(await rpc<unknown>('media_signals')),
+  setMediaSignals: async (config: MediaSignalsConfig, note: string | null) =>
+    mediaSignalsView(await rpc<unknown>('compliance_set_media_signals', { p_config: config, p_note: note })),
   manipulation: () => policyCall<ManipulationSettings>('compliance_manipulation_settings'),
   setManipulation: (values: ManipulationSettings) =>
     policyCall<ManipulationSettings>('compliance_set_manipulation_settings', { p_values: values }),

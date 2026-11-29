@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { policyVersionKeys } from '@/features/compliance/policy-versions/hooks'
 
 import { contentPolicyApi } from './api'
+import type { MediaSignalsConfig } from './media-signals'
 import type {
   BlockedDraft,
   ContentAction,
@@ -18,6 +19,26 @@ export const policyKeys = {
   rules: ['content-policy', 'rules'] as const,
   images: ['content-policy', 'images'] as const,
   manipulation: ['content-policy', 'manipulation'] as const,
+  signals: ['content-policy', 'media-signals'] as const,
+}
+
+export function useMediaSignals() {
+  return useQuery({
+    queryKey: policyKeys.signals,
+    queryFn: contentPolicyApi.mediaSignals,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  })
+}
+
+export function useSetMediaSignals() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (args: { config: MediaSignalsConfig; note: string | null }) =>
+      contentPolicyApi.setMediaSignals(args.config, args.note),
+    onSuccess: (data) => client.setQueryData(policyKeys.signals, data),
+    onError: () => void client.invalidateQueries({ queryKey: policyKeys.signals }),
+  })
 }
 
 export function useContentRules() {

@@ -23,6 +23,7 @@ import {
   type ThresholdForm,
 } from '../logic'
 import { imageCategories, THRESHOLD_NOTE_MAX, type ImageCategory, type ImageThresholds } from '../types'
+import { MediaSignalsCard } from './media-signals-card'
 import { PolicyCard } from './policy-ui'
 
 function LimitInput({
@@ -174,26 +175,29 @@ export function ImagesTab() {
   const { t } = useTranslation()
   const thresholds = useImageThresholds()
   return (
-    <PolicyCard title={t('policy.images.title')} subtitle={t('policy.images.subtitle')}>
-      <QueryContent query={thresholds}>
-        {(data) => (
-          <>
-            <p className="text-xs text-muted-foreground">
-              {t('policy.images.revision', {
-                revision: data.revision,
-                time: stamp(data.updated_at),
-                name: data.updated_by ?? t('policy.images.system'),
-              })}
-            </p>
-            <ThresholdsForm key={data.revision} data={data} />
-            <ul className="flex max-w-3xl list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
-              <li>{t('policy.images.ruleBlock')}</li>
-              <li>{t('policy.images.ruleHold')}</li>
-              <li>{t('policy.images.ruleAvatar')}</li>
-            </ul>
-          </>
-        )}
-      </QueryContent>
-    </PolicyCard>
+    <div className="flex flex-col gap-8">
+      <PolicyCard title={t('policy.images.title')} subtitle={t('policy.images.subtitle')}>
+        <QueryContent query={thresholds}>
+          {(data) => (
+            <>
+              <p className="text-xs text-muted-foreground">
+                {t('policy.images.revision', {
+                  revision: data.revision,
+                  time: stamp(data.updated_at),
+                  name: data.updated_by ?? t('policy.images.system'),
+                })}
+              </p>
+              <ThresholdsForm key={data.revision} data={data} />
+              <ul className="flex max-w-3xl list-disc flex-col gap-1 pl-5 text-xs text-muted-foreground">
+                <li>{t('policy.images.ruleBlock')}</li>
+                <li>{t('policy.images.ruleHold')}</li>
+                <li>{t('policy.images.ruleAvatar')}</li>
+              </ul>
+            </>
+          )}
+        </QueryContent>
+      </PolicyCard>
+      <MediaSignalsCard />
+    </div>
   )
 }
