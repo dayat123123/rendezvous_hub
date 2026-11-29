@@ -1,22 +1,31 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 
 import { useAuth } from '@/features/auth/hooks'
 import { presenceApi } from '@/features/presence/api'
+import { useTabLeader } from '@/hooks/use-tab-leader'
 import { toApiError } from '@/lib/errors'
 
 import { nasabahApi } from './api'
+import { slicePage } from './logic'
 import {
   OPENING_PAGE_SIZE,
+  PAGE_SIZE,
   type Approval,
   type ApprovalFilter,
+  type OnlineUser,
   type OpeningAccount,
   type OpeningFilter,
+  type Page,
 } from './types'
+
+type OnlineUsersResult =
+  { kind: 'page'; page: Page<OnlineUser> } | { kind: 'search'; rows: OnlineUser[]; limited: boolean }
 
 export const nasabahKeys = {
   all: ['nasabah'] as const,
   users: (page: number, query: string) => ['nasabah', 'users', page, query] as const,
+  userSearch: (query: string) => ['nasabah', 'users', 'search', query] as const,
   links: (loginId: string) => ['nasabah', 'links', loginId] as const,
   catalog: ['nasabah', 'catalog'] as const,
   approvals: (page: number, filter: ApprovalFilter, submitter: string) =>
@@ -33,15 +42,19 @@ export const nasabahKeys = {
 const sameSet = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((item) => b.includes(item))
 
+export const ME_STALE_MS = 30_000
+export const ME_POLL_MS = 60_000
+
 export function useFreshPermissions(enabled = true) {
   const updateAgent = useAuth((state) => state.updateAgent)
   const signOut = useAuth((state) => state.signOut)
+  const leader = useTabLeader()
   const me = useQuery({
     queryKey: nasabahKeys.me,
     queryFn: presenceApi.me,
     enabled,
-    staleTime: 0,
-    refetchInterval: 60_000,
+    staleTime: ME_STALE_MS,
+    refetchInterval: leader ? ME_POLL_MS : false,
     refetchOnWindowFocus: true,
   })
   useEffect(() => {
@@ -87,12 +100,22 @@ export function useDuplicates(enabled = true) {
 }
 
 export function useOnlineUsers(page: number, query: string, enabled = true) {
+  const searching = query.trim() !== ''
+  const select = useCallback(
+    (result: OnlineUsersResult) =>
+      result.kind === 'page' ? result.page : slicePage(result.rows, page, PAGE_SIZE, result.limited),
+    [page],
+  )
   return useQuery({
-    queryKey: nasabahKeys.users(page, query),
-    queryFn: () => nasabahApi.users(page, query),
+    queryKey: searching ? nasabahKeys.userSearch(query) : nasabahKeys.users(page, ''),
+    queryFn: async (): Promise<OnlineUsersResult> =>
+      searching
+        ? { kind: 'search', ...(await nasabahApi.searchUsers(query)) }
+        : { kind: 'page', page: await nasabahApi.users(page, '') },
     enabled,
-    placeholderData: (previous) => previous,
+    placeholderData: (previous: OnlineUsersResult | undefined) => previous,
     staleTime: 15_000,
+    select,
   })
 }
 

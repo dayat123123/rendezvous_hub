@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { create } from 'zustand'
 
-import { ticketKeys } from '@/features/tickets/hooks'
+import { onSignedOut } from '@/features/auth/hooks'
+import { ticketFeedActive, ticketKeys } from '@/features/tickets/hooks'
 import type { Ticket } from '@/features/tickets/types'
 import { toApiError } from '@/lib/errors'
 import { realtime } from '@/lib/realtime'
@@ -141,6 +142,7 @@ export function useSignedUrl(
     enabled: options.enabled ?? true,
     staleTime: options.long ? 50 * 60_000 : 90_000,
     gcTime: options.long ? 55 * 60_000 : 110_000,
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -174,6 +176,8 @@ export function useRoom(ticket: Ticket, me: { id: string; username: string; disp
   const [online, setOnline] = useState<string[]>([])
   const handle = useRef<ReturnType<typeof realtime.room> | null>(null)
   const typingTimer = useRef<number | undefined>(undefined)
+  const lastTyping = useRef(0)
+  const stopTimer = useRef<number | undefined>(undefined)
 
   const syncAfter = useCallback(async () => {
     const key = conversationKeys.messages(roomId)
@@ -201,7 +205,7 @@ export function useRoom(ticket: Ticket, me: { id: string; username: string; disp
       run: () => void syncAfter().catch(() => undefined),
       isVisible: () => document.visibilityState === 'visible',
     })
-    handle.current = realtime.room(
+    const room = realtime.room(
       roomId,
       me,
       {
@@ -221,6 +225,7 @@ export function useRoom(ticket: Ticket, me: { id: string; username: string; disp
           ),
         onPresence: setOnline,
         onTicket: () => {
+          if (ticketFeedActive()) return
           void client.invalidateQueries({ queryKey: ticketKeys.detail(ticket.id) })
           void client.invalidateQueries({ queryKey: ticketKeys.lists })
         },
@@ -228,6 +233,7 @@ export function useRoom(ticket: Ticket, me: { id: string; username: string; disp
       },
       { signals: owner },
     )
+    handle.current = room
     const stopResync = realtime.onResync(gaps.reconnected)
     const stopQueue = realtime.subscribe((event) => {
       if (event.type === 'message' && event.roomId === roomId) gaps.now()
@@ -244,13 +250,15 @@ export function useRoom(ticket: Ticket, me: { id: string; username: string; disp
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onVisible)
       window.clearTimeout(typingTimer.current)
-      handle.current?.close()
-      handle.current = null
+      window.clearTimeout(stopTimer.current)
+      stopTimer.current = undefined
+      if (lastTyping.current !== 0) room.sendTyping(false)
+      lastTyping.current = 0
+      room.close()
+      if (handle.current === room) handle.current = null
     }
   }, [client, roomId, ticket.id, owner, me, syncAfter])
 
-  const lastTyping = useRef(0)
-  const stopTimer = useRef<number | undefined>(undefined)
   const sendTyping = useCallback(() => {
     const now = Date.now()
     if (now - lastTyping.current > 2_500) {
@@ -383,6 +391,8 @@ export function useMarkRead(roomId: string, enabled: boolean, latestCustomerAt: 
   }, [client, roomId, enabled, latestCustomerAt])
 }
 
+export const DRAFT_SAVE_MS = 300
+
 export function useDraft(agentId: string, ticketId: string, mode: string) {
   const key = `draft.${agentId}.${ticketId}.${mode}`
   const [value, setValue] = useState(() => readLocal(key) ?? '')
@@ -391,10 +401,30 @@ export function useDraft(agentId: string, ticketId: string, mode: string) {
     setLoadedKey(key)
     setValue(readLocal(key) ?? '')
   }
+  const pendingWrite = useRef<{ key: string; value: string } | null>(null)
   useEffect(() => {
-    writeLocal(key, value ? value : null)
+    const unsaved = pendingWrite.current
+    if (unsaved && unsaved.key !== key) writeLocal(unsaved.key, unsaved.value ? unsaved.value : null)
+    pendingWrite.current = { key, value }
+    const timer = window.setTimeout(() => {
+      pendingWrite.current = null
+      writeLocal(key, value ? value : null)
+    }, DRAFT_SAVE_MS)
+    return () => window.clearTimeout(timer)
   }, [key, value])
+  useEffect(() => {
+    const stop = onSignedOut(() => {
+      pendingWrite.current = null
+    })
+    return () => {
+      stop()
+      const unsaved = pendingWrite.current
+      pendingWrite.current = null
+      if (unsaved) writeLocal(unsaved.key, unsaved.value ? unsaved.value : null)
+    }
+  }, [])
   const clear = useCallback(() => {
+    pendingWrite.current = null
     setValue('')
     writeLocal(key, null)
   }, [key])

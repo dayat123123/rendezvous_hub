@@ -10,7 +10,7 @@ import type { AgentNote } from '@/features/customer/types'
 import { cn } from '@/lib/utils'
 
 import { compareMessages } from '../cache'
-import { buildRows, type MessageRow } from '../rows'
+import { buildRows, dayLabelIndex, type MessageRow } from '../rows'
 import { isStaffMessage, type ChatMessage, type PendingMessage } from '../types'
 import { MessageBubble, NoteMessage, PendingBubble, SystemMessage } from './message-bubble'
 
@@ -61,6 +61,8 @@ export function MessageList({
 }: Props) {
   const { t } = useTranslation()
   const rows = useMemo(() => buildRows(messages, pending, { notes }), [messages, pending, notes])
+  const dayLabels = useMemo(() => dayLabelIndex(rows), [rows])
+  const scrollFrame = useRef<number | undefined>(undefined)
   const scrollRef = useRef<HTMLDivElement>(null)
   const atBottom = useRef(true)
   const anchor = useRef<{ key: string; delta: number; count: number } | null>(null)
@@ -80,7 +82,13 @@ export function MessageList({
   const [floating, setFloating] = useState<{ label: string; shown: boolean } | null>(null)
   const badgeId = useId()
 
-  useEffect(() => () => window.clearTimeout(floatTimer.current), [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(floatTimer.current)
+      if (scrollFrame.current !== undefined) cancelAnimationFrame(scrollFrame.current)
+    },
+    [],
+  )
 
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -222,22 +230,28 @@ export function MessageList({
     setAway(distance > JUMP_DISTANCE)
     if (atBottom.current && unseen > 0) setUnseen(0)
     if (element.scrollTop < 240) requestOlder()
-    showFloatingDate(element.scrollTop)
+    if (scrollFrame.current === undefined)
+      scrollFrame.current = requestAnimationFrame(() => {
+        scrollFrame.current = undefined
+        showFloatingDate()
+      })
   }
 
-  const showFloatingDate = (scrollTop: number) => {
+  const hideFloating = () =>
+    setFloating((current) => (current?.shown ? { ...current, shown: false } : current))
+
+  const showFloatingDate = () => {
+    const element = scrollRef.current
+    if (!element) return
     window.clearTimeout(floatTimer.current)
-    const top = virtualizer.getVirtualItems().find((item) => item.end > scrollTop)
-    const day = top ? rows.slice(0, top.index + 1).findLast((row) => row.kind === 'day') : undefined
-    if (atBottom.current || !top || day?.kind !== 'day' || rows[top.index]?.kind === 'day') {
-      setFloating((current) => (current ? { ...current, shown: false } : current))
+    const top = virtualizer.getVirtualItems().find((item) => item.end > element.scrollTop)
+    const label = top ? dayLabels[top.index] : undefined
+    if (atBottom.current || !top || label === undefined || rows[top.index]?.kind === 'day') {
+      hideFloating()
       return
     }
-    setFloating({ label: day.label, shown: true })
-    floatTimer.current = window.setTimeout(
-      () => setFloating((current) => (current ? { ...current, shown: false } : current)),
-      FLOAT_HOLD,
-    )
+    setFloating((current) => (current?.shown && current.label === label ? current : { label, shown: true }))
+    floatTimer.current = window.setTimeout(hideFloating, FLOAT_HOLD)
   }
 
   const renderRow = (row: MessageRow) => {

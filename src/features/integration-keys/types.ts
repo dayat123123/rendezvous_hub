@@ -161,3 +161,30 @@ export const DEFAULT_RATE_LIMIT = 3000
 export const MAX_CIDRS = 20
 export const REVOKE_REASON_MIN = 5
 export const REVOKE_REASON_MAX = 500
+
+export type ApiOperation = {
+  id: string
+  method: string
+  path: string
+  tag: string
+  scope: string
+  summary: string
+  description: string
+  request_type: string | null
+  request_example: unknown
+  response_example: unknown
+  errors: Record<string, string[]>
+  guide: string
+}
+
+export type ApiCatalog = {
+  version: string
+  operations: ApiOperation[]
+}
+
+export type ApiTagGroup = {
+  tag: string
+  operations: ApiOperation[]
+}
+
+export type TextPart = { code: boolean; text: string }

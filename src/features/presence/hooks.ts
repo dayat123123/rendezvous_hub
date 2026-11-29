@@ -1,9 +1,10 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { useAgent, useAuth } from '@/features/auth/hooks'
+import { ME_STALE_MS, nasabahKeys } from '@/features/nasabah/hooks'
 import { errorText } from '@/lib/error-text'
 import { toApiError } from '@/lib/errors'
 import { readJson, writeJson, writeLocal } from '@/lib/storage'
@@ -81,6 +82,7 @@ export function useOnlineAgents(enabled: boolean) {
 
 export function useHeartbeat() {
   const agent = useAgent()
+  const client = useQueryClient()
   const updateAgent = useAuth((state) => state.updateAgent)
   const signOut = useAuth((state) => state.signOut)
   useEffect(() => {
@@ -92,7 +94,11 @@ export function useHeartbeat() {
         const current = useAuth.getState().phase
         if (current.kind !== 'ready') return
         if (current.agent.status === 'offline') {
-          await presenceApi.me()
+          await client.fetchQuery({
+            queryKey: nasabahKeys.me,
+            queryFn: presenceApi.me,
+            staleTime: ME_STALE_MS,
+          })
           return
         }
         const active = await presenceApi.heartbeat()
@@ -114,7 +120,7 @@ export function useHeartbeat() {
       agent.status === 'offline' ? OFFLINE_CHECK_MS : HEARTBEAT_MS,
     )
     return () => window.clearInterval(timer)
-  }, [agent.status, signOut, updateAgent])
+  }, [agent.status, client, signOut, updateAgent])
 }
 
 export function useStatusOnClose(enabled: boolean) {

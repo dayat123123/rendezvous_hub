@@ -1,0 +1,707 @@
+{
+  "version": "2026.11.29",
+  "operations": [
+    {
+      "id": "notifyMessages",
+      "method": "POST",
+      "path": "/integration/v1/notify/messages",
+      "tag": "Integrasi server",
+      "scope": "notify",
+      "summary": "Kirim notifikasi dari server host",
+      "description": "Dipanggil server (bukan aplikasi). API key integrasi dibuat Super Admin di Hub, berawalan `oik_`, dan bisa\ndibatasi IP. Maksimal 500 pesan per request dan body 2 MiB. Panduan lengkap: `docs/integration/README.md`.",
+      "request_type": "application/json",
+      "request_example": {
+        "messages": [
+          {
+            "id": "pa-8812-20261118",
+            "target": {
+              "olt_user_id": "1001"
+            },
+            "kind": "olt.price_alert.above",
+            "title": "BBCA menyentuh 10.000",
+            "data": {
+              "stock": "BBCA",
+              "alert_id": "8812"
+            },
+            "collapse_key": "pa-BBCA",
+            "ttl_seconds": 3600
+          }
+        ]
+      },
+      "response_example": {
+        "results": [
+          {
+            "index": 0,
+            "id": "string",
+            "status": "queued",
+            "devices": 0,
+            "inbox": 0,
+            "broadcast_id": "00000000-0000-0000-0000-000000000000",
+            "error": "invalid_target"
+          }
+        ],
+        "queued": 0,
+        "devices": 0,
+        "no_recipient": 0,
+        "duplicate": 0,
+        "invalid": 0,
+        "accepted": 0,
+        "inbox": 0
+      },
+      "errors": {
+        "400": [
+          "invalid_json",
+          "invalid_batch"
+        ],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "413": [
+          "body_too_large"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "unavailable",
+          "busy"
+        ]
+      },
+      "guide": "docs/integration/README.md"
+    },
+    {
+      "id": "botPosts",
+      "method": "POST",
+      "path": "/integration/v1/bot/posts",
+      "tag": "Bot resmi",
+      "scope": "bot_post",
+      "summary": "Terbitkan postingan atas nama akun resmi",
+      "description": "Untuk sistem otomatis (berita pasar, aksi korporasi) yang memposting atas nama satu akun resmi yang dipilih Super Admin saat membuat key. Postingan langsung terbit dengan label Bot. Maks. 50 postingan per request dan `integration.bot_posts_per_hour` (bawaan 30) per key per jam. Batch ditolak `409 official_inactive` bila akun resminya dinonaktifkan.",
+      "request_type": "application/json",
+      "request_example": {
+        "posts": [
+          {
+            "id": "ca-BBCA-20261103-dividen",
+            "body": "Aksi korporasi $BBCA: dividen tunai Rp 270/saham, cum date 10 Nov 2026."
+          }
+        ]
+      },
+      "response_example": {
+        "results": [
+          {
+            "index": 0,
+            "id": "ca-BBCA-20261103-dividen",
+            "status": "published",
+            "post_id": "7c1f2b0e-0c4e-4a52-9b8e-2f3d4a5b6c7d",
+            "moderation_status": "visible"
+          }
+        ],
+        "published": 1,
+        "duplicate": 0,
+        "rejected": 0,
+        "invalid": 0,
+        "rate_limited": 0
+      },
+      "errors": {
+        "400": [
+          "invalid_json",
+          "invalid_batch"
+        ],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "409": [
+          "official_inactive"
+        ],
+        "413": [
+          "body_too_large"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "unavailable",
+          "busy"
+        ]
+      },
+      "guide": "docs/integration/README.md"
+    },
+    {
+      "id": "marketDailyPrices",
+      "method": "POST",
+      "path": "/integration/v1/market/daily-prices",
+      "tag": "Harga harian",
+      "scope": "market_data",
+      "summary": "Kirim harga harian (OHLC) saham",
+      "description": "Dikirim backend OLT setiap hari bursa setelah penutupan, plus riwayat 1 tahun sekali di awal. Dipakai untuk menilai Jejak ide. Kode dan tanggal yang sama menimpa data lama. Maks. 1.000 baris per request; baris yang tidak valid dilaporkan per indeks tanpa menggagalkan baris lain.",
+      "request_type": "application/json",
+      "request_example": {
+        "prices": [
+          {
+            "code": "BBCA",
+            "date": "2026-11-27",
+            "open": 9950,
+            "high": 10050,
+            "low": 9900,
+            "close": 10000,
+            "volume": 48210000
+          },
+          {
+            "code": "ABCD",
+            "date": "2026-11-27",
+            "suspended": true
+          }
+        ]
+      },
+      "response_example": {
+        "accepted": 2,
+        "rejected": 0,
+        "errors": [],
+        "days": [
+          "2026-11-27"
+        ],
+        "gaps": 0
+      },
+      "errors": {
+        "400": [
+          "invalid_json",
+          "invalid_batch"
+        ],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "413": [
+          "body_too_large"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "unavailable",
+          "busy"
+        ]
+      },
+      "guide": "docs/integration/harga-pasar.md"
+    },
+    {
+      "id": "systemHealth",
+      "method": "GET",
+      "path": "/integration/v1/system/health",
+      "tag": "Kesehatan sistem",
+      "scope": "health_read",
+      "summary": "Kesehatan sistem",
+      "description": "Status keseluruhan, pemeriksaan yang sedang gagal, alert aktif dan riwayat 7 hari, instance layanan, probe,\ndisk, database, antrean, cron, backup, dan ringkasan kanal alert. Dievaluasi sekitar setiap 30 detik.\n\nTidak dikirim: alamat internal probe, lokasi backup, serta email, host SMTP, dan chat ID Telegram kanal alert.",
+      "request_type": null,
+      "request_example": null,
+      "response_example": {
+        "api_version": 0,
+        "status": "ok",
+        "now": "2026-11-29T10:00:00Z",
+        "evaluated_at": "2026-11-29T10:00:00Z",
+        "checks": [
+          {
+            "key": "string",
+            "severity": "warning",
+            "title": "string",
+            "detail": "string",
+            "failing_since": "2026-11-29T10:00:00Z"
+          }
+        ],
+        "alerts": {
+          "open": [
+            {
+              "id": 0,
+              "key": "string",
+              "severity": "warning",
+              "title": "string",
+              "detail": "string",
+              "opened_at": "2026-11-29T10:00:00Z",
+              "resolved_at": "2026-11-29T10:00:00Z",
+              "acknowledged_by": "string",
+              "acknowledged_at": "2026-11-29T10:00:00Z"
+            }
+          ],
+          "recent": [
+            {
+              "id": 0,
+              "key": "string",
+              "severity": "warning",
+              "title": "string",
+              "detail": "string",
+              "opened_at": "2026-11-29T10:00:00Z",
+              "resolved_at": "2026-11-29T10:00:00Z",
+              "acknowledged_by": "string",
+              "acknowledged_at": "2026-11-29T10:00:00Z"
+            }
+          ]
+        },
+        "services": [
+          {
+            "service": "string",
+            "label": "string",
+            "instances": [
+              {
+                "instance": "string",
+                "version": "string",
+                "started_at": "2026-11-29T10:00:00Z",
+                "last_seen_at": "2026-11-29T10:00:00Z",
+                "status": "ok",
+                "error": "string",
+                "detail": {},
+                "live": false
+              }
+            ]
+          }
+        ],
+        "probes": [
+          {
+            "name": "string",
+            "label": "string",
+            "ok": false,
+            "status": 0,
+            "latency_ms": 0,
+            "error": "string",
+            "checked_at": "2026-11-29T10:00:00Z",
+            "last_ok_at": "2026-11-29T10:00:00Z",
+            "stale": false
+          }
+        ],
+        "disks": [
+          {
+            "name": "string",
+            "total_bytes": 0,
+            "avail_bytes": 0,
+            "used_ratio": 0,
+            "checked_at": "2026-11-29T10:00:00Z"
+          }
+        ],
+        "database": {
+          "size_bytes": 0,
+          "connections": 0,
+          "max_connections": 0,
+          "slots": [
+            {
+              "name": "string",
+              "type": "string",
+              "active": false,
+              "wal_status": "string",
+              "retained_bytes": 0
+            }
+          ]
+        },
+        "queues": {
+          "push": {
+            "queued": 0,
+            "oldest_at": "2026-11-29T10:00:00Z"
+          },
+          "storage_cleanup": {
+            "pending": 0,
+            "failing": 0,
+            "oldest_at": "2026-11-29T10:00:00Z"
+          },
+          "alerts": {
+            "pending": 0,
+            "failed_24h": 0
+          }
+        },
+        "cron": [
+          {
+            "job": "string",
+            "schedule": "string",
+            "active": false,
+            "last_status": "succeeded",
+            "last_start": "2026-11-29T10:00:00Z",
+            "last_message": "string"
+          }
+        ],
+        "backup": {
+          "configured": false,
+          "kind": "s3",
+          "live": false,
+          "state": {},
+          "last_base": {},
+          "last_files": {},
+          "last_restore_test": {}
+        },
+        "channels": {
+          "telegram": {
+            "enabled": false,
+            "configured": false,
+            "last": {
+              "kind": "string",
+              "status": "string",
+              "at": "2026-11-29T10:00:00Z",
+              "error": "string"
+            }
+          },
+          "email": {
+            "enabled": false,
+            "configured": false,
+            "last": {
+              "kind": "string",
+              "status": "string",
+              "at": "2026-11-29T10:00:00Z",
+              "error": "string"
+            }
+          }
+        }
+      },
+      "errors": {
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "404": [
+          "not_found"
+        ],
+        "405": [
+          "method_not_allowed"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "unavailable",
+          "busy"
+        ]
+      },
+      "guide": "docs/integration/kesehatan-sistem.md"
+    },
+    {
+      "id": "systemNodes",
+      "method": "GET",
+      "path": "/integration/v1/system/nodes",
+      "tag": "Kesehatan sistem",
+      "scope": "health_read",
+      "summary": "Peta layanan",
+      "description": "Setiap container (status, health, replika, restart, CPU, memori), probe, restart otomatis 24 jam terakhir, dan\nversi tiap layanan. Laporan container diperbarui sekitar setiap 10 detik; `stale` true bila pemantau berhenti.",
+      "request_type": null,
+      "request_example": null,
+      "response_example": {
+        "api_version": 0,
+        "now": "2026-11-29T10:00:00Z",
+        "reported_at": "2026-11-29T10:00:00Z",
+        "stale": false,
+        "report": {
+          "version": "string",
+          "project": "string",
+          "checked_at": "2026-11-29T10:00:00Z",
+          "host": {
+            "name": "string",
+            "cpus": 0,
+            "memory_bytes": 0,
+            "os": "string",
+            "docker_version": "string"
+          },
+          "containers": [
+            {
+              "service": "rest",
+              "name": "string",
+              "replica": 0,
+              "host": "string",
+              "state": "running",
+              "health": "string",
+              "started_at": "2026-11-29T10:00:00Z",
+              "finished_at": "2026-11-29T10:00:00Z",
+              "exit_code": 0,
+              "restarts": 0,
+              "image": "string",
+              "autoheal": false,
+              "cpu_percent": 0,
+              "memory_bytes": 0,
+              "memory_limit_bytes": 0
+            }
+          ],
+          "error": "string",
+          "read_error": "string"
+        },
+        "probes": [
+          {
+            "name": "string",
+            "ok": false,
+            "latency_ms": 0,
+            "checked_at": "2026-11-29T10:00:00Z",
+            "failing_since": "2026-11-29T10:00:00Z"
+          }
+        ],
+        "restarts": [
+          {
+            "service": "string",
+            "count": 0,
+            "last_at": "2026-11-29T10:00:00Z"
+          }
+        ],
+        "versions": {}
+      },
+      "errors": {
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "404": [
+          "not_found"
+        ],
+        "405": [
+          "method_not_allowed"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "unavailable",
+          "busy"
+        ]
+      },
+      "guide": "docs/integration/kesehatan-sistem.md"
+    },
+    {
+      "id": "submitResearch",
+      "method": "POST",
+      "path": "/integration/v1/research",
+      "tag": "Riset",
+      "scope": "research",
+      "summary": "Kirim satu file laporan",
+      "description": "Body adalah isi file zip (bukan JSON, bukan multipart). Maksimal 8 MiB, tepat satu file `.xbrl` di dalamnya,\nmaksimal 16 file, maksimal 32 MiB setelah dibuka. Batas 120 file per key per jam; 2 unggahan diproses\nbersamaan di server.",
+      "request_type": "application/zip",
+      "request_example": null,
+      "response_example": {
+        "api_version": 0,
+        "id": "00000000-0000-0000-0000-000000000000",
+        "status": "queued",
+        "sha256": "string",
+        "size_bytes": 0,
+        "received_at": "2026-11-29T10:00:00Z",
+        "finished_at": "2026-11-29T10:00:00Z",
+        "retry_at": "2026-11-29T10:00:00Z",
+        "error": null,
+        "report": null,
+        "documents": [
+          {
+            "id": "00000000-0000-0000-0000-000000000000",
+            "status": "queued",
+            "name": "string",
+            "mime": "application/pdf",
+            "size_bytes": 0,
+            "sha256": "string",
+            "received_at": "2026-11-29T10:00:00Z",
+            "finished_at": "2026-11-29T10:00:00Z",
+            "error": null
+          }
+        ],
+        "resubmitted": false
+      },
+      "errors": {
+        "400": [
+          "not_zip",
+          "no_instance",
+          "zip_unsafe",
+          "empty_body",
+          "invalid_id",
+          "invalid_document",
+          "invalid_document_name",
+          "incomplete_body"
+        ],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "405": [
+          "method_not_allowed"
+        ],
+        "413": [
+          "body_too_large"
+        ],
+        "415": [
+          "unsupported_media_type",
+          "unsupported_document_type"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "busy",
+          "unavailable"
+        ]
+      },
+      "guide": "docs/integration/riset.md"
+    },
+    {
+      "id": "getResearchFile",
+      "method": "GET",
+      "path": "/integration/v1/research/{id}",
+      "tag": "Riset",
+      "scope": "research",
+      "summary": "Status satu file",
+      "description": "Hanya file yang dikirim dengan key yang sama. Polling 5–10 detik sudah cukup.",
+      "request_type": null,
+      "request_example": null,
+      "response_example": {
+        "api_version": 0,
+        "id": "00000000-0000-0000-0000-000000000000",
+        "status": "queued",
+        "sha256": "string",
+        "size_bytes": 0,
+        "received_at": "2026-11-29T10:00:00Z",
+        "finished_at": "2026-11-29T10:00:00Z",
+        "retry_at": "2026-11-29T10:00:00Z",
+        "error": null,
+        "report": null,
+        "documents": [
+          {
+            "id": "00000000-0000-0000-0000-000000000000",
+            "status": "queued",
+            "name": "string",
+            "mime": "application/pdf",
+            "size_bytes": 0,
+            "sha256": "string",
+            "received_at": "2026-11-29T10:00:00Z",
+            "finished_at": "2026-11-29T10:00:00Z",
+            "error": null
+          }
+        ]
+      },
+      "errors": {
+        "400": [
+          "not_zip",
+          "no_instance",
+          "zip_unsafe",
+          "empty_body",
+          "invalid_id",
+          "invalid_document",
+          "invalid_document_name",
+          "incomplete_body"
+        ],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "404": [
+          "not_found",
+          "file_not_found"
+        ],
+        "405": [
+          "method_not_allowed"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "busy",
+          "unavailable"
+        ]
+      },
+      "guide": "docs/integration/riset.md"
+    },
+    {
+      "id": "submitResearchDocument",
+      "method": "POST",
+      "path": "/integration/v1/research/{id}/documents",
+      "tag": "Riset",
+      "scope": "research",
+      "summary": "Lampirkan dokumen sumber ke file laporan",
+      "description": "Body adalah isi PDF atau XLSX apa adanya (bukan JSON, bukan multipart), maksimal 20 MiB, `Content-Length`\nwajib. Maksimal 3 dokumen per laporan dan 120 dokumen per key per jam. Dokumen diperiksa (isi sesuai jenis,\nPDF tanpa JavaScript/peluncuran, XLSX tanpa makro, antivirus) sebelum ikut tampil di postingan riset, termasuk\npostingan yang sudah terbit.",
+      "request_type": "application/pdf",
+      "request_example": null,
+      "response_example": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "status": "queued",
+        "name": "string",
+        "mime": "application/pdf",
+        "size_bytes": 0,
+        "sha256": "string",
+        "received_at": "2026-11-29T10:00:00Z",
+        "finished_at": "2026-11-29T10:00:00Z",
+        "error": null,
+        "resubmitted": false
+      },
+      "errors": {
+        "400": [
+          "not_zip",
+          "no_instance",
+          "zip_unsafe",
+          "empty_body",
+          "invalid_id",
+          "invalid_document",
+          "invalid_document_name",
+          "incomplete_body"
+        ],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "404": [
+          "not_found",
+          "file_not_found"
+        ],
+        "405": [
+          "method_not_allowed"
+        ],
+        "409": [
+          "file_rejected",
+          "too_many_documents"
+        ],
+        "411": [
+          "length_required"
+        ],
+        "413": [
+          "body_too_large"
+        ],
+        "415": [
+          "unsupported_media_type",
+          "unsupported_document_type"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "busy",
+          "unavailable"
+        ]
+      },
+      "guide": "docs/integration/riset.md"
+    }
+  ]
+}

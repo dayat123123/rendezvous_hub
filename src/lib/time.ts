@@ -67,7 +67,7 @@ export function minutesLabel(minutes: number | null | undefined) {
   if (minutes === null || minutes === undefined) return '–'
   if (minutes < 1) return `<1 ${i18n.t('time.minuteShort')}`
   if (minutes < 60)
-    return `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(minutes)} ${i18n.t('time.minuteShort')}`
+    return `${numberFormat({ maximumFractionDigits: 1 }, i18n.language).format(minutes)} ${i18n.t('time.minuteShort')}`
   const total = Math.round(minutes)
   return `${Math.floor(total / 60)} ${i18n.t('time.hourShort')} ${total % 60} ${i18n.t('time.minuteShort')}`
 }
@@ -90,19 +90,29 @@ export function formatDay(day: string, pattern: string) {
 
 const numberLocale = () => (i18n.language === 'en' ? 'en-US' : 'id-ID')
 
+const numberFormats = new Map<string, Intl.NumberFormat>()
+
+export function numberFormat(options: Intl.NumberFormatOptions = {}, locale = numberLocale()) {
+  const key = `${locale}|${JSON.stringify(options)}`
+  let formatter = numberFormats.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, options)
+    numberFormats.set(key, formatter)
+  }
+  return formatter
+}
+
 export function formatNumber(value: number, maximumFractionDigits?: number) {
-  return new Intl.NumberFormat(numberLocale(), { maximumFractionDigits }).format(value)
+  return numberFormat({ maximumFractionDigits }).format(value)
 }
 
 export function formatRating(value: number | null | undefined) {
   if (value === null || value === undefined) return '–'
-  return new Intl.NumberFormat(numberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(
-    value,
-  )
+  return numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(value)
 }
 
 export function formatPercent(ratio: number) {
-  return new Intl.NumberFormat(numberLocale(), {
+  return numberFormat({
     style: 'percent',
     maximumFractionDigits: ratio > 0 && ratio < 0.1 ? 1 : 0,
   }).format(ratio)

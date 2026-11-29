@@ -4,6 +4,13 @@ import {
   broadcastTitle,
   dailySeries,
   deliveryRatio,
+  errorRows,
+  groupByTag,
+  inlineCode,
+  isJsonType,
+  isKeyScope,
+  joinUrl,
+  operationCurl,
   researchEndpoints,
   researchExamples,
   hasActiveBroadcast,
@@ -12,10 +19,11 @@ import {
   marketEndpoints,
   marketExamples,
   parseCidrs,
+  textParagraphs,
   toggleScope,
   validCidr,
 } from './logic'
-import type { IntegrationBroadcast, KeyDraft } from './types'
+import type { ApiOperation, IntegrationBroadcast, KeyDraft } from './types'
 
 const draft = (overrides: Partial<KeyDraft> = {}): KeyDraft => ({
   name: 'Sistem notifikasi produksi',
@@ -228,5 +236,151 @@ describe('deliveryRatio', () => {
   it('is null without deliveries', () => {
     expect(deliveryRatio(0, 0)).toBeNull()
     expect(deliveryRatio(3, 1)).toBe(0.75)
+  })
+})
+
+const operation = (overrides: Partial<ApiOperation> = {}): ApiOperation => ({
+  id: 'marketDailyPrices',
+  method: 'POST',
+  path: '/integration/v1/market/daily-prices',
+  tag: 'Harga harian',
+  scope: 'market_data',
+  summary: 'Kirim harga harian',
+  description: '',
+  request_type: 'application/json',
+  request_example: { prices: [{ code: 'BBCA', close: 10000 }] },
+  response_example: { accepted: 1 },
+  errors: {},
+  guide: 'docs/integration/harga-pasar.md',
+  ...overrides,
+})
+
+describe('joinUrl', () => {
+  it('joins a base URL and a path with exactly one slash', () => {
+    expect(joinUrl('https://api.olt.test', '/integration/v1/system/health')).toBe(
+      'https://api.olt.test/integration/v1/system/health',
+    )
+    expect(joinUrl('https://api.olt.test/', '/integration/v1/research')).toBe(
+      'https://api.olt.test/integration/v1/research',
+    )
+    expect(joinUrl('http://localhost:8000//', 'integration/v1/research')).toBe(
+      'http://localhost:8000/integration/v1/research',
+    )
+  })
+})
+
+describe('groupByTag', () => {
+  it('groups operations by tag in the order the tags first appear', () => {
+    const groups = groupByTag([
+      operation({ id: 'a', tag: 'Riset' }),
+      operation({ id: 'b', tag: 'Kesehatan sistem' }),
+      operation({ id: 'c', tag: 'Riset' }),
+    ])
+    expect(groups.map((group) => [group.tag, group.operations.map((item) => item.id)])).toEqual([
+      ['Riset', ['a', 'c']],
+      ['Kesehatan sistem', ['b']],
+    ])
+    expect(groupByTag([])).toEqual([])
+  })
+})
+
+describe('operationCurl', () => {
+  it('sends a JSON body inline with the key from the environment', () => {
+    expect(operationCurl('https://api.olt.test/', operation())).toBe(
+      [
+        'curl -sS -X POST "https://api.olt.test/integration/v1/market/daily-prices" \\',
+        '  -H "Authorization: Bearer $INTEGRATION_KEY" \\',
+        '  -H "Content-Type: application/json" \\',
+        `  -d '{"prices":[{"code":"BBCA","close":10000}]}'`,
+      ].join('\n'),
+    )
+  })
+
+  it('escapes single quotes in the JSON body for the shell', () => {
+    const curl = operationCurl('https://api.olt.test', operation({ request_example: { body: "Jum'at" } }))
+    expect(curl).toContain(`-d '{"body":"Jum'\\''at"}'`)
+  })
+
+  it('uploads binary bodies from a file and turns path parameters into shell variables', () => {
+    expect(
+      operationCurl(
+        'https://api.olt.test',
+        operation({
+          path: '/integration/v1/research/{id}/documents',
+          request_type: 'application/pdf',
+          request_example: null,
+        }),
+      ),
+    ).toBe(
+      [
+        'curl -sS -X POST "https://api.olt.test/integration/v1/research/$ID/documents" \\',
+        '  -H "Authorization: Bearer $INTEGRATION_KEY" \\',
+        '  -H "Content-Type: application/pdf" \\',
+        '  --data-binary @dokumen.pdf',
+      ].join('\n'),
+    )
+    expect(operationCurl('https://api.olt.test', operation({ request_type: 'application/zip' }))).toContain(
+      '--data-binary @instance.zip',
+    )
+    expect(
+      operationCurl('https://api.olt.test', operation({ request_type: 'application/octet-stream' })),
+    ).toContain('--data-binary @file.bin')
+  })
+
+  it('omits the method and body for a GET', () => {
+    expect(
+      operationCurl(
+        'https://api.olt.test',
+        operation({ method: 'get', path: '/integration/v1/system/health', request_type: null }),
+      ),
+    ).toBe(
+      [
+        'curl -sS "https://api.olt.test/integration/v1/system/health" \\',
+        '  -H "Authorization: Bearer $INTEGRATION_KEY"',
+      ].join('\n'),
+    )
+  })
+})
+
+describe('isJsonType and isKeyScope', () => {
+  it('recognises JSON media types and known scopes', () => {
+    expect(isJsonType('application/json')).toBe(true)
+    expect(isJsonType('application/problem+json')).toBe(true)
+    expect(isJsonType('application/zip')).toBe(false)
+    expect(isJsonType(null)).toBe(false)
+    expect(isKeyScope('market_data')).toBe(true)
+    expect(isKeyScope('admin')).toBe(false)
+  })
+})
+
+describe('description text', () => {
+  it('splits paragraphs on blank lines and keeps single line breaks', () => {
+    expect(textParagraphs('Baris satu\nbaris dua.\n\n  Paragraf kedua.  \n\n\n')).toEqual([
+      'Baris satu\nbaris dua.',
+      'Paragraf kedua.',
+    ])
+  })
+
+  it('marks backtick spans as code and leaves unbalanced backticks as text', () => {
+    expect(inlineCode('Batas `integration.bot_posts_per_hour` per key')).toEqual([
+      { code: false, text: 'Batas ' },
+      { code: true, text: 'integration.bot_posts_per_hour' },
+      { code: false, text: ' per key' },
+    ])
+    expect(inlineCode('`stale` true')).toEqual([
+      { code: true, text: 'stale' },
+      { code: false, text: ' true' },
+    ])
+    expect(inlineCode('tanda ` sendiri')).toEqual([{ code: false, text: 'tanda ` sendiri' }])
+  })
+})
+
+describe('errorRows', () => {
+  it('orders error statuses numerically', () => {
+    expect(errorRows({ '503': ['busy'], '400': ['invalid_json', 'invalid_batch'], '41': ['x'] })).toEqual([
+      { status: '41', codes: ['x'] },
+      { status: '400', codes: ['invalid_json', 'invalid_batch'] },
+      { status: '503', codes: ['busy'] },
+    ])
   })
 })

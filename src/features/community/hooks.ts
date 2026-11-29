@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect, useMemo, useState } from 'react'
 
 import { useAgent } from '@/features/auth/hooks'
+import { pollFirstPage } from '@/lib/query-client'
 
 import { communityApi } from './api'
 import { type EditHistoryType, hasCommunity } from './logic'
@@ -235,7 +236,7 @@ export function useMediaReviews(status: MediaStatus) {
     queryFn: ({ pageParam }) => communityApi.media(status, pageParam),
     initialPageParam: null as number | null,
     getNextPageParam: (page) => page.next_cursor,
-    refetchInterval: 60_000,
+    refetchInterval: pollFirstPage(60_000),
     staleTime: 15_000,
   })
 }

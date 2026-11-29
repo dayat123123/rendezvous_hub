@@ -1,5 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { loadedMore } from '@/lib/query-client'
+
 import { communityKeys } from '../hooks'
 import { researchApi } from './api'
 import { ACTIVE_REFRESH_MS, IDLE_REFRESH_MS, hasActiveFiles, isActiveDocument } from './logic'
@@ -23,7 +25,9 @@ export function useResearchFiles(filter: FilesFilter) {
     refetchInterval: (query) =>
       hasActiveFiles(query.state.data?.pages.flatMap((page) => page.items) ?? [])
         ? ACTIVE_REFRESH_MS
-        : IDLE_REFRESH_MS,
+        : loadedMore(query)
+          ? false
+          : IDLE_REFRESH_MS,
   })
 }
 

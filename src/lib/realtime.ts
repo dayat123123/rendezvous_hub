@@ -7,6 +7,14 @@ export type ConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'off
 
 export const useConnection = create<{ state: ConnectionState }>(() => ({ state: 'connecting' }))
 
+export const LIVE_POLL_MS = 120_000
+export const FALLBACK_POLL_MS = 30_000
+
+export const livePollInterval = (state: ConnectionState) =>
+  state === 'connected' ? LIVE_POLL_MS : FALLBACK_POLL_MS
+
+export const useLivePollInterval = () => useConnection((current) => livePollInterval(current.state))
+
 export type TicketEvent = {
   type: 'ticket'
   event: string

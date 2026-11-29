@@ -1554,6 +1554,8 @@ export const id = {
       changed: 'Aksi “{{word}}” diubah ke {{action}}',
       empty: 'Belum ada kata terlarang.',
       noMatch: 'Tidak ada kata yang cocok.',
+      matching_one: '{{total}} kata cocok',
+      matching_other: '{{total}} kata cocok',
       exists: 'Kata ini sudah ada di daftar.',
       addTitle: 'Tambah kata terlarang',
       wordLabel: 'Kata atau frasa',

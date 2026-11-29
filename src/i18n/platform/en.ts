@@ -75,6 +75,9 @@ export const platform: Translated<typeof source> = {
       market: 'Daily prices',
       marketHint:
         'Endpoint, rules, and request examples for keys with Send daily prices. Price data status and ideas are tracked in Community → Idea tracking.',
+      docs: 'API documentation',
+      docsHint:
+        'Reference for every integration endpoint for the team building the sending system: address, scope, request body, curl example, response, and error codes.',
     },
     revokeLabel: 'Revoke {{name}}',
     revokeTitle: 'Revoke API key {{name}}?',
@@ -205,6 +208,33 @@ export const platform: Translated<typeof source> = {
         'Replace <API_KEY> with the oik_ key shown when the key was created. For PowerShell, save the body as prices.json.',
       open: 'Open Community → Idea tracking',
       secretTitle: 'How to send daily prices',
+    },
+    docs: {
+      title: 'API documentation',
+      subtitle:
+        'Every integration endpoint with its required scope, request and response examples, a ready curl command, and error codes. Endpoint descriptions come from the server catalog and are in Indonesian.',
+      introBase: 'Every server-to-server endpoint lives under {{url}}.',
+      introAuth:
+        'Every request sends the header Authorization: Bearer oik_… with an API key created on this page. The key must have the scope the endpoint requires.',
+      introBackend:
+        'Use the key only from a backend or a script on a trusted machine, never from a browser or a mobile app.',
+      introCurl:
+        'The curl examples read the key from the INTEGRATION_KEY environment variable. Replace $ID with the id from an earlier response.',
+      introSpec:
+        'Full contract: docs/api/integrasi.openapi.yaml in the server repository. Catalog version {{version}}.',
+      filter: 'Show',
+      allTags: 'All endpoints ({{total}})',
+      url: 'Endpoint address',
+      scope: 'Required scope',
+      guide: 'Guide',
+      body: 'Request body',
+      noBody: 'No request body.',
+      binaryBody: 'Body: binary file ({{type}}), sent as is, not JSON or multipart.',
+      curl: 'curl example',
+      response: 'Example response',
+      errors: 'Error codes',
+      status: 'HTTP status',
+      codes: 'Codes',
     },
     stats: {
       title: 'Notification & bot statistics',

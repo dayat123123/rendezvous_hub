@@ -168,7 +168,7 @@ function PerfTickets({
                 late={15}
                 meId={ME}
                 showOwner={false}
-                onSelect={() => setSelected(ticket.id)}
+                onSelect={setSelected}
               />
             </div>
           )

@@ -66,3 +66,13 @@ export function buildRows(
   for (const item of pending) rows.push({ kind: 'pending', key: `pending-${item.clientId}`, pending: item })
   return rows
 }
+
+export function dayLabelIndex(rows: MessageRow[]) {
+  const labels: (string | undefined)[] = []
+  let label: string | undefined
+  for (const row of rows) {
+    if (row.kind === 'day') label = row.label
+    labels.push(label)
+  }
+  return labels
+}

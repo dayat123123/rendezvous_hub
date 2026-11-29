@@ -43,6 +43,14 @@ export function normalizeWord(value: unknown) {
   return text.trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
+export function filterWords(words: BannedWord[], action: 'all' | BannedAction, needle: string) {
+  if (action === 'all' && needle === '') return words
+  return words.filter(
+    (entry) =>
+      (action === 'all' || entry.action === action) && (needle === '' || entry.word.includes(needle)),
+  )
+}
+
 export function wordProblem(word: string): WordProblem | null {
   if (word.length < 2 || word.length > 50) return 'length'
   return wordPattern.test(word) ? null : 'characters'

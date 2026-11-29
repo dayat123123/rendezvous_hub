@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { exportSheet, importPreview, normalizeWord, parseAction, parseCsv, wordProblem } from './banned-words'
+import {
+  exportSheet,
+  filterWords,
+  importPreview,
+  normalizeWord,
+  parseAction,
+  parseCsv,
+  wordProblem,
+} from './banned-words'
 import type { BannedWord } from './types'
 
 const existing: BannedWord[] = [
@@ -111,5 +119,26 @@ describe('files', () => {
     expect(sheet[0]).toEqual(['Kata', 'Aksi', 'Ditambahkan'])
     expect(sheet[1]?.slice(0, 2)).toEqual(['jaminan profit', 'blokir'])
     expect(importPreview(sheet, existing, 2000).counts).toMatchObject({ same: 2, new: 0, update: 0 })
+  })
+})
+
+describe('filterWords', () => {
+  const words: BannedWord[] = [
+    { word: 'goblok', action: 'mask', created_at: '2026-11-01T02:00:00.000Z' },
+    { word: 'jaminan profit', action: 'block', created_at: '2026-11-01T02:00:00.000Z' },
+    { word: 'profit pasti', action: 'mask', created_at: '2026-11-01T02:00:00.000Z' },
+  ]
+
+  it('returns the same list when nothing is filtered', () => {
+    expect(filterWords(words, 'all', '')).toBe(words)
+  })
+
+  it('filters by action and by part of the word', () => {
+    expect(filterWords(words, 'mask', '').map((entry) => entry.word)).toEqual(['goblok', 'profit pasti'])
+    expect(filterWords(words, 'all', 'profit').map((entry) => entry.word)).toEqual([
+      'jaminan profit',
+      'profit pasti',
+    ])
+    expect(filterWords(words, 'block', 'pasti')).toEqual([])
   })
 })

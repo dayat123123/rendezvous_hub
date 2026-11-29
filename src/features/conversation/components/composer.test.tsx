@@ -401,8 +401,10 @@ describe('Composer', () => {
   it('keeps a draft per ticket', async () => {
     const { user, box } = setup()
     await user.type(box, 'Draf belum dikirim')
-    expect(
-      window.localStorage.getItem(`cs-console.draft.${agentFixture.id}.${ticketFixture().id}.reply`),
-    ).toBe('Draf belum dikirim')
+    await waitFor(() =>
+      expect(
+        window.localStorage.getItem(`cs-console.draft.${agentFixture.id}.${ticketFixture().id}.reply`),
+      ).toBe('Draf belum dikirim'),
+    )
   })
 })

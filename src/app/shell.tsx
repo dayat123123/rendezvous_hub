@@ -14,8 +14,8 @@ import { useComplianceOverview } from '@/features/compliance/hooks'
 import { useComplianceNoticeRealtime } from '@/features/compliance/notices/hooks'
 import { caseAttention } from '@/features/compliance/logic'
 import { canViewTickets, isCompliance, isSuperAdmin, worksTickets } from '@/features/presence/types'
-import { useSupervisorOverview } from '@/features/supervisor/hooks'
-import { attentionCount } from '@/features/supervisor/types'
+import { useSupervisorOverview, useSupervisorRealtime } from '@/features/supervisor/hooks'
+import { attentionCount, type SupervisorOverview } from '@/features/supervisor/types'
 import { useOpenTicket, useTicketLists, useTicketRealtime } from '@/features/tickets/hooks'
 import { unreadMine } from '@/features/tickets/logic'
 import { useGlobalHotkeys } from '@/hooks/use-hotkeys'
@@ -23,6 +23,11 @@ import { realtime } from '@/lib/realtime'
 import { tabs } from '@/lib/tabs'
 
 import { TopBar } from './top-bar'
+
+const overviewAlerts = (overview: SupervisorOverview) => ({
+  attention: attentionCount(overview),
+  overdue: overview.overdue,
+})
 
 export function Shell() {
   const { t } = useTranslation()
@@ -62,11 +67,12 @@ export function Shell() {
   useGlobalHotkeys(tickets)
   useConsoleAlerts({ meId: agent.id, superAdmin, onOpenTicket: openTicket })
 
-  const lists = useTicketLists(tickets)
-  const overview = useSupervisorOverview(superAdmin)
+  useSupervisorRealtime(superAdmin)
+  const unread = useTicketLists(tickets, unreadMine)
+  const overview = useSupervisorOverview(superAdmin, overviewAlerts)
   const complianceOverview = useComplianceOverview(isCompliance(agent))
   useOverdueAlerts(overview.data?.overdue, openTicket)
-  useDocumentTitle(lists.data ? unreadMine(lists.data) : 0, t('app.title'))
+  useDocumentTitle(unread.data ?? 0, t('app.title'))
 
   return (
     <div className="flex h-full flex-col">
@@ -77,7 +83,7 @@ export function Shell() {
         {t('app.skipToContent')}
       </a>
       <TopBar
-        attention={attentionCount(overview.data)}
+        attention={overview.data?.attention ?? 0}
         caseAttention={caseAttention(complianceOverview.data)}
       />
       <main id="main" className="min-h-0 flex-1">

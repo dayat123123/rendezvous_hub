@@ -101,3 +101,41 @@ export function assignmentAlerts(meId: string) {
 export function unreadMine(lists: TicketLists) {
   return lists.mine.reduce((total, ticket) => total + ticket.unread_count, 0)
 }
+
+const UNREAD_CAP = 99
+
+export function withCustomerMessage(ticket: Ticket, at: string): Ticket {
+  const open = ticket.status === 'open'
+  return {
+    ...ticket,
+    last_customer_message_at: at,
+    waiting_since: open ? ticket.waiting_since : at,
+    unread_count:
+      open || ticket.is_mine ? Math.min(UNREAD_CAP, ticket.unread_count + 1) : ticket.unread_count,
+  }
+}
+
+export function listsWithCustomerMessage(lists: TicketLists, ticketId: string, at: string): TicketLists {
+  const patch = (list: Ticket[]) =>
+    list.some((ticket) => ticket.id === ticketId)
+      ? list.map((ticket) => (ticket.id === ticketId ? withCustomerMessage(ticket, at) : ticket))
+      : list
+  const open = patch(lists.open)
+  const mine = patch(lists.mine)
+  const allActive = patch(lists.all_active)
+  const transfersIn = lists.transfers_in.some((request) => request.ticket.id === ticketId)
+    ? lists.transfers_in.map((request) =>
+        request.ticket.id === ticketId
+          ? { ...request, ticket: withCustomerMessage(request.ticket, at) }
+          : request,
+      )
+    : lists.transfers_in
+  if (
+    open === lists.open &&
+    mine === lists.mine &&
+    allActive === lists.all_active &&
+    transfersIn === lists.transfers_in
+  )
+    return lists
+  return { ...lists, open, mine, all_active: allActive, transfers_in: transfersIn }
+}

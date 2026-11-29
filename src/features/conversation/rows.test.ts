@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { AgentNote } from '@/features/customer/types'
 import { messageFixture } from '@/test/fixtures'
 
-import { buildRows } from './rows'
+import { buildRows, dayLabelIndex } from './rows'
 import type { PendingMessage } from './types'
 
 describe('buildRows', () => {
@@ -107,5 +107,21 @@ describe('buildRows', () => {
     const messages = rows.filter((row) => row.kind === 'message')
     expect(messages.every((row) => row.kind === 'message' && row.first && row.last)).toBe(true)
     expect(rows.at(-1)).toMatchObject({ kind: 'pending', key: 'pending-c1' })
+  })
+})
+
+describe('dayLabelIndex', () => {
+  it('maps every row to the day separator above it', () => {
+    const rows = buildRows(
+      [
+        messageFixture({ id: 'y1', created_at: '2026-10-29T03:00:00.000Z' }),
+        messageFixture({ id: 'y2', created_at: '2026-10-29T03:30:00.000Z' }),
+        messageFixture({ id: 't1', created_at: '2026-10-30T02:00:00.000Z' }),
+      ],
+      [],
+      { now: new Date('2026-10-30T05:00:00.000Z') },
+    )
+    expect(dayLabelIndex(rows)).toEqual(['Kemarin', 'Kemarin', 'Kemarin', 'Hari ini', 'Hari ini'])
+    expect(dayLabelIndex([])).toEqual([])
   })
 })

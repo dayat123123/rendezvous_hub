@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,11 +14,18 @@ import { create } from 'zustand'
 import i18n from '@/i18n'
 import { errorText } from '@/lib/error-text'
 import { ApiError, toApiError } from '@/lib/errors'
-import { realtime } from '@/lib/realtime'
+import { realtime, useLivePollInterval } from '@/lib/realtime'
+import { createRefetchThrottle } from '@/lib/throttle'
 
 import { ticketsApi } from './api'
-import { claimedByOther, noFilter, withoutTicket } from './logic'
-import { emptyLists, type TicketFilter, type TicketLists, type TicketTab } from './types'
+import {
+  claimedByOther,
+  listsWithCustomerMessage,
+  noFilter,
+  withCustomerMessage,
+  withoutTicket,
+} from './logic'
+import { emptyLists, type Ticket, type TicketFilter, type TicketLists, type TicketTab } from './types'
 
 export const ticketKeys = {
   all: ['tickets'] as const,
@@ -68,13 +81,21 @@ export function useOpenTicket() {
   )
 }
 
-export function useTicketLists(enabled = true) {
+export const LISTS_THROTTLE_MS = 2_500
+export const PREVIEW_REFRESH_MS = 15_000
+
+export function useTicketLists(enabled?: boolean): UseQueryResult<TicketLists>
+export function useTicketLists<T>(enabled: boolean, select: (lists: TicketLists) => T): UseQueryResult<T>
+export function useTicketLists<T>(enabled = true, select?: (lists: TicketLists) => T) {
+  const refetchInterval = useLivePollInterval()
   return useQuery({
     queryKey: ticketKeys.lists,
     queryFn: ticketsApi.lists,
     enabled,
-    refetchInterval: 30_000,
-    placeholderData: (previous) => previous,
+    refetchInterval,
+    refetchOnWindowFocus: false,
+    placeholderData: (previous: TicketLists | undefined) => previous,
+    select,
   })
 }
 
@@ -107,6 +128,7 @@ export function useTicketDetail(ticketId: string | null) {
     queryKey: ticketKeys.detail(ticketId ?? ''),
     queryFn: () => ticketsApi.detail(ticketId ?? ''),
     enabled: ticketId !== null,
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -161,14 +183,33 @@ export function useTicketAction<TArgs>(
   })
 }
 
+let liveFeeds = 0
+
+export const ticketFeedActive = () => liveFeeds > 0
+
 export function useTicketRealtime(meId: string, enabled: boolean, superAdmin: boolean) {
   const client = useQueryClient()
   useEffect(() => {
     if (!enabled) return
-    let timer: number | undefined
+    liveFeeds += 1
+    const lists = createRefetchThrottle(
+      () => void client.invalidateQueries({ queryKey: ticketKeys.lists }),
+      LISTS_THROTTLE_MS,
+    )
     const removals = new Set<number>()
     const stop = realtime.subscribe((event) => {
       if (event.type === 'agent' || event.type === 'alert') return
+      if (event.type === 'message') {
+        const at = new Date().toISOString()
+        client.setQueryData<TicketLists>(ticketKeys.lists, (current) =>
+          current ? listsWithCustomerMessage(current, event.ticketId, at) : current,
+        )
+        client.setQueryData<Ticket>(ticketKeys.detail(event.ticketId), (current) =>
+          current ? withCustomerMessage(current, at) : current,
+        )
+        lists.request(PREVIEW_REFRESH_MS)
+        return
+      }
       const taken = claimedByOther(event, meId)
       if (taken) {
         const { markLeaving, clearLeaving, selectedId } = useTicketUi.getState()
@@ -177,27 +218,24 @@ export function useTicketRealtime(meId: string, enabled: boolean, superAdmin: bo
         markLeaving(taken.ticketId, taken.name)
         const removal = window.setTimeout(() => {
           removals.delete(removal)
-          client.setQueryData<TicketLists>(ticketKeys.lists, (lists) =>
-            withoutTicket(lists ?? emptyLists, taken.ticketId),
+          client.setQueryData<TicketLists>(ticketKeys.lists, (current) =>
+            withoutTicket(current ?? emptyLists, taken.ticketId),
           )
           clearLeaving(taken.ticketId)
           if (viewing && useTicketUi.getState().selectedId === taken.ticketId)
             useTicketUi.getState().select(null)
         }, 1_600)
         removals.add(removal)
+        lists.hold(1_700)
+      } else {
+        lists.request(250)
       }
       if (!taken || superAdmin) void client.invalidateQueries({ queryKey: ticketKeys.detail(event.ticketId) })
-      window.clearTimeout(timer)
-      timer = window.setTimeout(
-        () => {
-          void client.invalidateQueries({ queryKey: ticketKeys.lists })
-        },
-        taken ? 1_700 : 250,
-      )
     })
     return () => {
+      liveFeeds -= 1
       stop()
-      window.clearTimeout(timer)
+      lists.stop()
       removals.forEach((removal) => window.clearTimeout(removal))
     }
   }, [client, meId, enabled, superAdmin])

@@ -9,11 +9,13 @@ import {
   findTicket,
   newerActiveTicket,
   isFiltered,
+  listsWithCustomerMessage,
   matchesFilter,
   noFilter,
   ticketTabs,
   unreadMine,
   visibleTickets,
+  withCustomerMessage,
   withoutTicket,
 } from './logic'
 import { emptyLists } from './types'
@@ -155,5 +157,69 @@ describe('ticket list updates from realtime', () => {
     expect(findTicket(lists, 'p1')?.id).toBe('p1')
     expect(findTicket(lists, 'missing')).toBeUndefined()
     expect(unreadMine(lists)).toBe(5)
+  })
+})
+
+describe('customer message patches', () => {
+  const at = '2026-10-30T03:00:00.000Z'
+
+  it('counts the message as unread for queue tickets and keeps the queue wait time', () => {
+    const queued = ticketFixture({
+      id: 'q1',
+      status: 'open',
+      is_mine: false,
+      unread_count: 2,
+      waiting_since: '2026-10-30T02:00:00.000Z',
+    })
+    expect(withCustomerMessage(queued, at)).toMatchObject({
+      unread_count: 3,
+      waiting_since: '2026-10-30T02:00:00.000Z',
+      last_customer_message_at: at,
+    })
+  })
+
+  it('restarts the wait from the new message on claimed tickets and counts unread only for the owner', () => {
+    const mine = ticketFixture({
+      id: 'm1',
+      status: 'claimed',
+      is_mine: true,
+      unread_count: 0,
+      waiting_since: null,
+    })
+    const other = ticketFixture({
+      id: 'o1',
+      status: 'claimed',
+      is_mine: false,
+      unread_count: 0,
+      waiting_since: null,
+    })
+    expect(withCustomerMessage(mine, at)).toMatchObject({ unread_count: 1, waiting_since: at })
+    expect(withCustomerMessage(other, at)).toMatchObject({ unread_count: 0, waiting_since: at })
+    expect(withCustomerMessage({ ...mine, unread_count: 99 }, at).unread_count).toBe(99)
+  })
+
+  it('patches the ticket wherever it is listed and leaves other rows untouched', () => {
+    const target = ticketFixture({ id: 't1', status: 'claimed', is_mine: true, unread_count: 1 })
+    const untouched = ticketFixture({ id: 't2', status: 'claimed', is_mine: true })
+    const lists = {
+      ...emptyLists,
+      mine: [target, untouched],
+      all_active: [target],
+      transfers_in: [{ id: 'x1', note: null, expires_at: null, from_name: 'Sari', ticket: target }],
+    }
+
+    const patched = listsWithCustomerMessage(lists, 't1', at)
+
+    expect(patched.mine[0]?.unread_count).toBe(2)
+    expect(patched.mine[1]).toBe(untouched)
+    expect(patched.all_active[0]?.unread_count).toBe(2)
+    expect(patched.transfers_in[0]?.ticket.unread_count).toBe(2)
+    expect(patched.open).toBe(lists.open)
+    expect(patched.resolved_today).toBe(lists.resolved_today)
+  })
+
+  it('returns the same lists when the ticket is not loaded', () => {
+    const lists = { ...emptyLists, open: [ticketFixture({ id: 'q1', status: 'open' })] }
+    expect(listsWithCustomerMessage(lists, 'missing', at)).toBe(lists)
   })
 })
