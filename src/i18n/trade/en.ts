@@ -250,6 +250,8 @@ export const trade: Translated<typeof source> = {
       neverSyncedHint:
         'Create an API key with the "Order activity" permission in Settings → Integration API, then hand it to the OLT team.',
       openApiKeys: 'Open Integration API',
+      keyHint:
+        'OLT sends data with an API key that has the Order activity scope. Create, restrict by IP or revoke keys in Integration API.',
       exactTime: '{{time}} WIB',
       today: 'Events today',
       todayHint: 'Server counts per result. Dropped event contents are not stored.',
@@ -394,6 +396,15 @@ export const trade: Translated<typeof source> = {
     turnedOn: 'Trade Sharing turned on',
     changedAt: 'Changed {{time}}',
     readOnly: 'Read only. Changing settings needs the Manage Trade Sharing permission.',
+    documents: {
+      title: 'Customer documents',
+      hint: 'Traders accept the terms when they apply; subscribers accept the risk statement when they subscribe. Until these are published, nobody can apply or subscribe.',
+      live: 'In effect · version {{version}}',
+      scheduled: 'Scheduled · version {{version}}',
+      missing: 'Not published',
+      open: 'Open Legal documents',
+      othersHint: 'Published by Compliance staff under Compliance → Legal documents.',
+    },
     editTitle: 'Change {{name}}',
     saved: '{{name}} saved',
     unchanged: 'The value has not changed.',

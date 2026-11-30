@@ -1,7 +1,10 @@
+import type * as RouterModule from '@tanstack/react-router'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { legalApi } from '@/features/legal/api'
+import type { LegalOverview } from '@/features/legal/types'
 import { agentFixture, monitorFixture } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 import { Toaster } from '@/test/toast'
@@ -13,6 +16,45 @@ import { SettingsTab } from './settings-tab'
 vi.mock('../api', () => ({
   tradeShareApi: { settings: vi.fn(), updateSetting: vi.fn() },
 }))
+
+vi.mock('@/features/legal/api', () => ({ legalApi: { overview: vi.fn() } }))
+
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof RouterModule>()
+  const { createElement } = await import('react')
+  return {
+    ...actual,
+    Link: ({ to, children }: { to: string; children: React.ReactNode }) =>
+      createElement('a', { href: to }, children),
+  }
+})
+
+const legalOverview: LegalOverview = {
+  active_users: 10,
+  reviewers: 2,
+  four_eyes: true,
+  required_kinds: [],
+  kinds: [
+    {
+      kind: 'trade_share_terms',
+      required: false,
+      current: {
+        id: 'doc-1',
+        kind: 'trade_share_terms',
+        version: 2,
+        title: 'Syarat dan Ketentuan Berbagi Trade',
+        effective_at: '2026-11-30T07:00:00.000Z',
+        created_at: '2026-11-30T06:00:00.000Z',
+        in_effect: true,
+        accepted: 1,
+      },
+      scheduled: null,
+      history: [],
+    },
+    { kind: 'trade_share_risk', required: false, current: null, scheduled: null, history: [] },
+  ],
+  drafts: [],
+}
 
 const setting = (key: string, value: unknown): TradeSetting => ({
   key,
@@ -46,6 +88,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(tradeShareApi.settings).mockResolvedValue(settings)
   vi.mocked(tradeShareApi.updateSetting).mockResolvedValue(settings)
+  vi.mocked(legalApi.overview).mockResolvedValue(legalOverview)
 })
 
 describe('SettingsTab', () => {
@@ -126,5 +169,27 @@ describe('SettingsTab', () => {
     expect(screen.queryByRole('button', { name: /^Ubah / })).not.toBeInTheDocument()
     expect(screen.getByText('16:30 WIB')).toBeInTheDocument()
     expect(screen.getByText('15 menit')).toBeInTheDocument()
+  })
+
+  it('shows compliance staff whether the customer documents are published, with a link to them', async () => {
+    renderTab({ ...agentFixture, roles: ['compliance'], trade_permissions: ['trade_share.review'] })
+
+    const card = await screen.findByRole('region', { name: 'Dokumen untuk nasabah' })
+    const row = (name: string) => within(card).getByText(name).closest('li') as HTMLElement
+    expect(await within(row('S&K Berbagi Trade')).findByText('Berlaku · versi 2')).toBeInTheDocument()
+    expect(within(row('Pernyataan Risiko Berbagi Trade')).getByText('Belum terbit')).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Buka Dokumen hukum' })).toHaveAttribute(
+      'href',
+      '/compliance/legal',
+    )
+  })
+
+  it('tells staff without the compliance role who publishes the customer documents', async () => {
+    renderTab()
+
+    const card = await screen.findByRole('region', { name: 'Dokumen untuk nasabah' })
+    expect(within(card).getByText(/Kepatuhan → Dokumen hukum/)).toBeInTheDocument()
+    expect(within(card).queryByRole('link')).not.toBeInTheDocument()
+    expect(legalApi.overview).not.toHaveBeenCalled()
   })
 })

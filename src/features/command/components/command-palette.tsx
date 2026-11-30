@@ -62,9 +62,11 @@ import {
   worksTickets,
   type AgentStatus,
 } from '@/features/presence/types'
+import { settingsSections } from '@/features/settings/types'
 import { useTicketLists, useTicketSearch, useTicketUi, useTopicName } from '@/features/tickets/hooks'
 import { byPriorityThenWait, ticketTabs } from '@/features/tickets/logic'
 import { customerName, tabLabelKeys, type Ticket } from '@/features/tickets/types'
+import { tradeShareTabs } from '@/features/trade-share/types'
 import { useDebounced } from '@/hooks/use-now'
 import { usePreferences } from '@/lib/preferences'
 
@@ -136,7 +138,7 @@ type SectionTarget =
   | '/compliance/legal'
   | '/compliance/evidence'
   | '/compliance/retention'
-  | '/compliance/trade-share'
+  | '/trade-share'
   | '/nasabah'
   | '/system'
 
@@ -231,7 +233,7 @@ function PaletteBody({
         ]
       : []),
     ...(canOpenTradeShare(agent)
-      ? [{ label: t('nav.tradeShare'), icon: ShareIcon, to: '/compliance/trade-share' as const }]
+      ? [{ label: t('nav.tradeShare'), icon: ShareIcon, to: '/trade-share' as const }]
       : []),
     ...(superAdmin ? [{ label: t('nav.settings'), icon: SettingsIcon, to: '/settings' as const }] : []),
   ]
@@ -268,6 +270,22 @@ function PaletteBody({
             run: () => void navigate({ to: '/community', search: { tab: 'research' as const } }),
           },
         ]
+      : []),
+    ...(canOpenTradeShare(agent)
+      ? tradeShareTabs.map((tab) => ({
+          id: `nav:/trade-share:${tab}`,
+          label: t('command.tradeShareTab', { tab: t(`nav.tradeShareTabs.${tab}`) }),
+          icon: ShareIcon,
+          run: () => void navigate({ to: '/trade-share', search: { tab } }),
+        }))
+      : []),
+    ...(superAdmin
+      ? settingsSections.map((section) => ({
+          id: `nav:/settings:${section}`,
+          label: t('command.settingsSection', { section: t(`settings.${section}`) }),
+          icon: SettingsIcon,
+          run: () => void navigate({ to: '/settings', search: { section } }),
+        }))
       : []),
   ]
 
