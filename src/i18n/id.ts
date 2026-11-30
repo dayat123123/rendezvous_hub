@@ -144,9 +144,6 @@ export const id = {
       review: 'Tinjau Berbagi Trade',
       manage: 'Kelola Berbagi Trade',
     },
-    trade_relay: {
-      operate: 'Operasikan Relay Trade',
-    },
   },
   tradePermissionHints: {
     trade_share: {
@@ -154,9 +151,6 @@ export const id = {
         'Menyetujui atau menolak pengajuan trader, menangguhkan, mencabut, mengaktifkan kembali, dan meninjau penanda.',
       manage:
         'Pengaturan dan tombol darurat, daftar rekening dan saham dikecualikan, undangan pilot, serta ekspor CSV.',
-    },
-    trade_relay: {
-      operate: 'Melihat status relay dan menjalankan Sambung ulang atau Restart. Cocok untuk staf IT jaga.',
     },
   },
   nav: {
@@ -195,7 +189,6 @@ export const id = {
     systemCritical: '{{count}} alert kritis belum ditangani',
     systemWarning: '{{count}} peringatan belum ditangani',
     tradeShare: 'Berbagi Trade',
-    tradeRelay: 'Relay Trade',
   },
   tickets: {
     filter: 'Filter',
@@ -573,7 +566,7 @@ export const id = {
       'Membuka menu Komunitas; tab yang tampil mengikuti izin yang dicentang. Bisa diberikan ke peran apa pun. Akun tanpa peran lain otomatis menjadi staf Komunitas.',
     tradeAccess: 'Izin Berbagi Trade',
     tradeHint:
-      'Menu Kepatuhan → Berbagi Trade dan Sistem → Relay Trade. Super Admin selalu punya semua izin ini. Bisa diberikan ke peran apa pun.',
+      'Menu Kepatuhan → Berbagi Trade. Super Admin selalu punya semua izin ini. Bisa diberikan ke peran apa pun.',
     nasabahAccess: 'Akses Akun Nasabah',
     nasabahHint: 'Menu Akun Nasabah (data dari API Nasabah). Kosong berarti menu tidak tampil.',
     rolesHint: 'Centang semua yang sesuai; menu akun digabung dari setiap peran dan izin.',
@@ -855,7 +848,6 @@ export const id = {
       'Super Admin diberi tahu bila tiket belum diambil lebih dari {{unclaimed}} menit, atau {{p1}} menit untuk tiket P1.',
     integration: 'Integrasi API Nasabah',
     apiKeys: 'API Integrasi',
-    tradeRelay: 'Relay Trade',
     appIntegration: 'Integrasi aplikasi',
     shareLinks: 'Tautan berbagi',
     share: {
@@ -2913,7 +2905,6 @@ export const id = {
       healer: 'Restart otomatis',
       backup: 'Backup',
       alerts: 'Alert',
-      relay: 'Relay Trade',
     },
     lastChanged: 'Terakhir diubah {{time}} oleh {{name}}',
     severity: { warning: 'Peringatan', critical: 'Kritis' },

@@ -39,7 +39,6 @@ import { useNasabahLabels } from '@/features/nasabah/labels'
 import { communityPermissions } from '@/features/community/types'
 import { nasabahPermissions } from '@/features/nasabah/types'
 import { tradePermissions } from '@/features/trade-share/types'
-import { SHOW_TRADE_SHARE } from '@/lib/nav-config'
 import { errorText } from '@/lib/error-text'
 import { toApiError } from '@/lib/errors'
 import { stamp } from '@/lib/time'
@@ -334,25 +333,23 @@ function AccountDialog({
               />
             )}
           />
-          {SHOW_TRADE_SHARE ? (
-            <Controller
-              control={form.control}
-              name="trade"
-              render={({ field }) => (
-                <PermissionGroup
-                  title={t('settings.tradeAccess')}
-                  hint={t('settings.tradeHint')}
-                  options={tradePermissions.map((permission) => ({
-                    value: permission,
-                    label: t(`tradePermissions.${permission}`),
-                    hint: t(`tradePermissionHints.${permission}`),
-                  }))}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-          ) : null}
+          <Controller
+            control={form.control}
+            name="trade"
+            render={({ field }) => (
+              <PermissionGroup
+                title={t('settings.tradeAccess')}
+                hint={t('settings.tradeHint')}
+                options={tradePermissions.map((permission) => ({
+                  value: permission,
+                  label: t(`tradePermissions.${permission}`),
+                  hint: t(`tradePermissionHints.${permission}`),
+                }))}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
           {editing ? (
             <div className="flex flex-col gap-2">
               <Controller

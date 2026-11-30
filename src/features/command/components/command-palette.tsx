@@ -20,7 +20,6 @@ import {
   MessageSquareTextIcon,
   MoonIcon,
   PanelTopIcon,
-  RadioTowerIcon,
   RowsIcon,
   ScrollTextIcon,
   SettingsIcon,
@@ -55,7 +54,6 @@ import {
   canManageContent,
   canManageFeatures,
   canOpenTradeShare,
-  canOperateRelay,
   canViewTickets,
   hasCommunityAccess,
   hasNasabah,
@@ -68,7 +66,6 @@ import { useTicketLists, useTicketSearch, useTicketUi, useTopicName } from '@/fe
 import { byPriorityThenWait, ticketTabs } from '@/features/tickets/logic'
 import { customerName, tabLabelKeys, type Ticket } from '@/features/tickets/types'
 import { useDebounced } from '@/hooks/use-now'
-import { SHOW_SYSTEM_HEALTH_NAV } from '@/lib/nav-config'
 import { usePreferences } from '@/lib/preferences'
 
 import { hasCommand, runCommand, useCommandRegistry, useOverlays, type ConsoleCommand } from '../bus'
@@ -235,9 +232,6 @@ function PaletteBody({
       : []),
     ...(canOpenTradeShare(agent)
       ? [{ label: t('nav.tradeShare'), icon: ShareIcon, to: '/compliance/trade-share' as const }]
-      : []),
-    ...(canOperateRelay(agent) && !(superAdmin && SHOW_SYSTEM_HEALTH_NAV)
-      ? [{ label: t('nav.tradeRelay'), icon: RadioTowerIcon, to: '/system' as const }]
       : []),
     ...(superAdmin ? [{ label: t('nav.settings'), icon: SettingsIcon, to: '/settings' as const }] : []),
   ]

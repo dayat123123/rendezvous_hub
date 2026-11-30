@@ -45,7 +45,6 @@ describe('settings', () => {
       unit: 'count',
     })
     expect(settingKind('trade_share.unknown')).toBeNull()
-    expect(settingKind('trade_notify.enabled')).toBeNull()
     expect(settingName('trade_share.min_delay_minutes')).toBe('min_delay_minutes')
     expect(settingName('other.min_delay_minutes')).toBeNull()
   })

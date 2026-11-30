@@ -9,7 +9,7 @@ import { renderWithProviders } from '@/test/render'
 
 import { TopBar } from './top-bar'
 
-const nav = vi.hoisted(() => ({ SHOW_SYSTEM_HEALTH_NAV: false, SHOW_TRADE_SHARE: true }))
+const nav = vi.hoisted(() => ({ SHOW_SYSTEM_HEALTH_NAV: false }))
 
 vi.mock('@/lib/nav-config', () => nav)
 
@@ -230,16 +230,6 @@ describe('TopBar', () => {
       trade_permissions: ['trade_relay.operate'],
     })
     expect(screen.queryByRole('link', { name: 'Berbagi Trade' })).not.toBeInTheDocument()
-  })
-
-  it('gives relay operators a Relay Trade menu that opens the system page', () => {
-    renderWithProviders(<TopBar attention={0} caseAttention={0} />, {
-      ...agentFixture,
-      roles: ['community'],
-      trade_permissions: ['trade_relay.operate'],
-    })
-    expect(navLinks()).toEqual(['Relay Trade'])
-    expect(screen.getByRole('link', { name: 'Relay Trade' })).toHaveAttribute('href', '/system')
   })
 
   it('shows Berbagi Trade to non-compliance staff who manage trade sharing', () => {

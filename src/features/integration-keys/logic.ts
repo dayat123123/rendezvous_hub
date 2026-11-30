@@ -18,6 +18,7 @@ import {
   type KeyDraft,
   type KeyScope,
   type LocalizedText,
+  type StatusCodes,
   type TextPart,
 } from './types'
 
@@ -281,10 +282,18 @@ export function inlineCode(text: string): TextPart[] {
   return parts
 }
 
-export const errorRows = (errors: Record<string, string[]>) =>
+const isErrorStatus = (status: string) => Number(status) >= 400
+
+export const errorRows = (errors: StatusCodes) =>
   Object.entries(errors)
-    .map(([status, codes]) => ({ status, codes }))
+    .filter(([status]) => isErrorStatus(status))
+    .map(([status, codes]) => ({ status, codes: codes ?? [] }))
     .sort((a, b) => Number(a.status) - Number(b.status))
+
+export const otherStatuses = (errors: StatusCodes) =>
+  Object.keys(errors)
+    .filter((status) => !isErrorStatus(status))
+    .sort((a, b) => Number(a) - Number(b))
 
 export const showsBroadcasts = (scopes: readonly string[]) => scopes.includes('notify')
 

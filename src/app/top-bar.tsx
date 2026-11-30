@@ -48,7 +48,6 @@ import {
   canManageFeatures,
   canOpenCommunity,
   canOpenTradeShare,
-  canOperateRelay,
   canViewTickets,
   hasNasabah,
   isCompliance,
@@ -320,7 +319,6 @@ export function TopBar({ attention, caseAttention }: { attention: number; caseAt
   const compliance = isCompliance(agent)
   const showSystem = superAdmin && SHOW_SYSTEM_HEALTH_NAV
   const tradeShare = canOpenTradeShare(agent)
-  const relayOnly = canOperateRelay(agent) && !superAdmin
   const watchesCases = compliance || superAdmin
   const unseenNotices = useComplianceNotices(watchesCases).data?.unseen ?? 0
   const communityCount = useCommunityBadge()
@@ -395,7 +393,6 @@ export function TopBar({ attention, caseAttention }: { attention: number; caseAt
         {tradeShare && !compliance ? (
           <NavLink to="/compliance/trade-share" label={t('nav.tradeShare')} />
         ) : null}
-        {relayOnly ? <NavLink to="/system" label={t('nav.tradeRelay')} /> : null}
         {showSystem ? (
           <NavLink
             to="/system"

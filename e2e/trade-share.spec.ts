@@ -1,11 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-import { SHOW_TRADE_SHARE } from '../src/lib/nav-config'
 import { signIn } from './support/staff'
 
-test.skip(!SHOW_TRADE_SHARE, 'Berbagi Trade is hidden')
-
-test('Super Admin membuka Berbagi Trade dan Relay Trade', async ({ page }) => {
+test('Super Admin membuka Berbagi Trade dan melihat data dari OLT', async ({ page }) => {
   await signIn(page, 'Sinta')
 
   await page.goto('/compliance/trade-share')
@@ -19,10 +16,11 @@ test('Super Admin membuka Berbagi Trade dan Relay Trade', async ({ page }) => {
   await expect(page.getByText('Tombol darurat', { exact: true })).toBeVisible()
 
   await page.getByRole('tab', { name: 'Pemantauan', exact: true }).click()
-  await expect(page.getByRole('tabpanel')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Data dari OLT' })).toBeVisible()
 
-  await page.goto('/system?tab=relay')
-  await expect(page.getByText('Relay Trade').first()).toBeVisible()
+  await page.goto('/settings?section=tradeRelay')
+  await expect(page.getByRole('button', { name: 'Akun CS' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('button', { name: 'Relay Trade' })).toHaveCount(0)
 })
 
 test('Staf tanpa izin Berbagi Trade tidak melihat menunya', async ({ page }) => {

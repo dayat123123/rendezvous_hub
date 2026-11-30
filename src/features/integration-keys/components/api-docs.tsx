@@ -28,10 +28,11 @@ import {
   isKeyScope,
   joinUrl,
   operationCurl,
+  otherStatuses,
   prettyJson,
   textParagraphs,
 } from '../logic'
-import type { ApiCatalog, ApiOperation } from '../types'
+import type { ApiCatalog, ApiOperation, StatusCodes } from '../types'
 
 const catalog = catalogJson as ApiCatalog
 const groups = groupByTag(catalog.operations)
@@ -97,7 +98,7 @@ function RequestBody({ operation }: { operation: ApiOperation }) {
   return <p className="text-row">{t('platform.keys.docs.binaryBody', { type })}</p>
 }
 
-function ErrorTable({ errors }: { errors: Record<string, string[]> }) {
+function ErrorTable({ errors }: { errors: StatusCodes }) {
   const { t } = useTranslation()
   const rows = errorRows(errors)
   if (rows.length === 0) return null
@@ -122,6 +123,27 @@ function ErrorTable({ errors }: { errors: Record<string, string[]> }) {
           ))}
         </TableBody>
       </Table>
+    </div>
+  )
+}
+
+function OtherStatuses({ errors }: { errors: StatusCodes }) {
+  const { t } = useTranslation()
+  const statuses = otherStatuses(errors)
+  if (statuses.length === 0) return null
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className="text-xs font-medium text-muted-foreground">
+        {t('platform.keys.docs.otherStatuses')}
+      </span>
+      <ul className="flex flex-col gap-1 text-row">
+        {statuses.map((status) => (
+          <li key={status} className="flex flex-wrap items-baseline gap-2">
+            <code className="tabular font-mono text-xs">{status}</code>
+            {status === '304' ? <span>{t('platform.keys.docs.notModified')}</span> : null}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -154,6 +176,7 @@ function OperationDetails({ operation, base }: { operation: ApiOperation; base: 
       {operation.response_example != null ? (
         <CodeBlock label={t('platform.keys.docs.response')} text={prettyJson(operation.response_example)} />
       ) : null}
+      <OtherStatuses errors={operation.errors} />
       <ErrorTable errors={operation.errors} />
     </div>
   )

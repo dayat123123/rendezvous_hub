@@ -86,15 +86,15 @@ describe('buildServices', () => {
         container({ name: 'olt-social-rest-2', replica: 2, cpu_percent: 3, memory_bytes: 50 }),
         container({}),
         container({
-          service: 'trade-relay',
-          name: 'olt-social-trade-relay-1',
+          service: 'janitor',
+          name: 'olt-social-janitor-1',
           state: 'exited',
           cpu_percent: null,
         }),
         container({ service: 'mystery', name: 'olt-social-mystery-1' }),
       ]),
     )
-    expect(services.map((s) => s.service)).toEqual(['rest', 'trade-relay', 'db', 'mystery'])
+    expect(services.map((s) => s.service)).toEqual(['rest', 'janitor', 'db', 'mystery'])
     const rest = services[0]!
     expect(rest.replicas.map((r) => r.replica)).toEqual([1, 2])
     expect(rest.cpuPercent).toBe(5)

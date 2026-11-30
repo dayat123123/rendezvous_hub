@@ -54,7 +54,6 @@ export const system: Translated<typeof source> = {
       notifier: 'Push notifications',
       janitor: 'File cleanup',
       'link-preview': 'Link previews',
-      'trade-relay': 'Trade sharing relay',
       pgbouncer: 'Connection pool',
       db: 'Postgres database',
       valkey: 'Cache & rate limits',
@@ -67,7 +66,6 @@ export const system: Translated<typeof source> = {
       meta: 'Studio meta',
       studio: 'Supabase Studio',
       'dummy-olt': 'Simulated OLT',
-      'dummy-iproxy': 'Simulated iProxy',
     },
     aboutTitle: 'What it does',
     impactTitle: 'If it fails',
@@ -99,8 +97,6 @@ export const system: Translated<typeof source> = {
         'File cleaner. Deletes files that are no longer used, such as attachments of deleted accounts.',
       'link-preview':
         'Link previews. Shows a title and image when a customer shares a link, with protection against dangerous links.',
-      'trade-relay':
-        'Trade sharing relay. Listens to live OLT orders and trades. Turned off on purpose while the feature is paused.',
       pgbouncer:
         'Database connection queue. Shares connections so the database is not overwhelmed at busy times.',
       db: 'Database. Stores all data (accounts, chats, tickets, posts) and the business rules. The most important part of the system.',
@@ -118,7 +114,6 @@ export const system: Translated<typeof source> = {
       studio:
         'Supabase Studio, a database dashboard for the technical team. Keep it off in production unless in use.',
       'dummy-olt': 'Simulated OLT server for development and login tests. Not used in production.',
-      'dummy-iproxy': 'Simulated OLT iProxy for trade sharing tests. Paused with the feature.',
     },
     impact: {
       traefik: 'The app and the Hub cannot be opened at all.',
@@ -141,7 +136,6 @@ export const system: Translated<typeof source> = {
         'Phone pushes are delayed. Notifications stay in the in-app inbox and are sent once the service is back.',
       janitor: 'Not felt right away; leftover files pile up until it is back.',
       'link-preview': 'Links show without a preview.',
-      'trade-relay': 'No impact while trade sharing is paused.',
       pgbouncer: 'Services cannot reach the database; most features fail.',
       db: 'The whole system stops. Data stays safe on disk and in backups.',
       valkey: 'Login keeps working with temporary per-service limits.',
@@ -155,7 +149,6 @@ export const system: Translated<typeof source> = {
       meta: 'Studio cannot be used. No impact on customers or staff.',
       studio: 'No impact on customers or staff.',
       'dummy-olt': 'Only affects development testing.',
-      'dummy-iproxy': 'No impact.',
     },
     status: {
       healthy: 'Healthy',

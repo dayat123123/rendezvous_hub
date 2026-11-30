@@ -1,3 +1,4 @@
+import type * as RouterModule from '@tanstack/react-router'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,6 +18,23 @@ vi.mock('../api', () => ({
 
 vi.mock('@/lib/download', () => ({ downloadText: vi.fn() }))
 
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof RouterModule>()
+  const { createElement } = await import('react')
+  return {
+    ...actual,
+    Link: ({
+      to,
+      search,
+      children,
+    }: {
+      to: string
+      search?: { section?: string }
+      children: React.ReactNode
+    }) => createElement('a', { href: search?.section ? `${to}?section=${search.section}` : to }, children),
+  }
+})
+
 const dashboard: TradeDashboard = {
   enabled: true,
   pilot_only: true,
@@ -27,15 +45,21 @@ const dashboard: TradeDashboard = {
   deliveries_today: { recipients: 300, pushed: 250, capped: 4 },
   pending_orders: 6,
   open_flags: 1,
-  relay_today: { accepted: 120, stock_excluded: 3 },
-  relay_health: [
-    {
-      key: 'trade_relay:silent',
-      severity: 'warning',
-      title: 'Relay trade tidak menerima paket',
-      detail: null,
-    },
-  ],
+  ingest: {
+    accounts: 4,
+    accounts_version: 17,
+    last_sync_at: new Date(Date.now() - 3 * 60_000).toISOString(),
+    last_batch_at: null,
+    today: { accepted: 120, stock_excluded: 3, events: 130, batches: 2, not_shared: 7 },
+    health: [
+      {
+        key: 'trade_ingest:unfiltered',
+        severity: 'warning',
+        title: 'OLT mengirim order nasabah yang bukan trader',
+        detail: '7 dari 130 event hari ini dibuang',
+      },
+    ],
+  },
   top_traders: [],
 }
 
@@ -75,7 +99,7 @@ beforeEach(() => {
 })
 
 describe('MonitoringTab', () => {
-  it('shows the dashboard cards, relay health, and open flags', async () => {
+  it('shows the dashboard cards, OLT ingest, and open flags', async () => {
     const onOpen = vi.fn()
     const user = userEvent.setup()
     renderTab(monitorFixture, onOpen)
@@ -83,12 +107,52 @@ describe('MonitoringTab', () => {
     expect(await screen.findByText('Trader aktif')).toBeInTheDocument()
     expect(screen.getByText('Hanya undangan pilot')).toBeInTheDocument()
     expect(screen.getByText('250 push · 4 kena batas')).toBeInTheDocument()
-    expect(screen.getByText('Relay trade tidak menerima paket')).toBeInTheDocument()
-    expect(screen.getByText('Dibuang, saham dikecualikan')).toBeInTheDocument()
+    expect(screen.getByText('OLT mengirim order nasabah yang bukan trader')).toBeInTheDocument()
+    expect(screen.getByText('7 dari 130 event hari ini dibuang')).toBeInTheDocument()
     expect(await screen.findByText('$GOTO dibeli lalu dijual dalam 12 menit')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Hidayat/ }))
     expect(onOpen).toHaveBeenCalledWith(flag.profile?.id)
+  })
+
+  it('summarises the data OLT sends with labelled counts for today', async () => {
+    renderTab()
+
+    const card = await screen.findByRole('region', { name: 'Data dari OLT' })
+    const value = (label: string) => within(card).getByText(label).nextElementSibling?.textContent
+    expect(value('Rekening trader disinkronkan')).toBe('4Versi daftar 17')
+    expect(within(card).getByText('3 menit lalu')).toHaveAttribute('title', expect.stringMatching(/ WIB$/))
+    expect(value('Batch terakhir')).toBe('Belum pernah')
+    expect(value('Diterima')).toBe('120')
+    expect(value('Saham dikecualikan')).toBe('3')
+    expect(value('Bukan trader')).toBe('7')
+    expect(value('Tidak valid')).toBe('0')
+    expect(value('Total event')).toBe('130')
+    expect(value('Batch')).toBe('2')
+    expect(within(card).queryByText('OLT belum pernah sinkron.')).not.toBeInTheDocument()
+  })
+
+  it('points Super Admins to Pengaturan > API Integrasi when OLT never synced', async () => {
+    vi.mocked(tradeShareApi.dashboard).mockResolvedValue({
+      ...dashboard,
+      ingest: { ...dashboard.ingest, last_sync_at: null, health: [] },
+    })
+    const { unmount } = renderTab()
+
+    const card = await screen.findByRole('region', { name: 'Data dari OLT' })
+    expect(within(card).getByText('OLT belum pernah sinkron.')).toBeInTheDocument()
+    expect(within(card).getByText(/izin "Aktivitas order" di Pengaturan → API Integrasi/)).toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Buka API Integrasi' })).toHaveAttribute(
+      'href',
+      '/settings?section=apiKeys',
+    )
+    expect(within(card).getByText('Tidak ada peringatan.')).toBeInTheDocument()
+    unmount()
+
+    renderTab({ ...agentFixture, roles: ['compliance'], trade_permissions: ['trade_share.review'] })
+    const other = await screen.findByRole('region', { name: 'Data dari OLT' })
+    expect(within(other).getByText('OLT belum pernah sinkron.')).toBeInTheDocument()
+    expect(within(other).queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('requires a note to mark a flag reviewed', async () => {
