@@ -1,3 +1,4 @@
+import type * as RouterModule from '@tanstack/react-router'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,6 +15,16 @@ import { FeedFiltersSection } from './feed-filters-section'
 vi.mock('../api', () => ({
   feedFiltersApi: { list: vi.fn(), setEnabled: vi.fn() },
 }))
+
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof RouterModule>()
+  const { createElement } = await import('react')
+  return {
+    ...actual,
+    Link: ({ to, search, children }: { to: string; search?: { tab?: string }; children: React.ReactNode }) =>
+      createElement('a', { href: search?.tab ? `${to}?tab=${search.tab}` : to }, children),
+  }
+})
 
 function filter(overrides: Partial<FeedFilter> = {}): FeedFilter {
   return {
@@ -54,13 +65,22 @@ const filters = [
   }),
 ]
 
-function renderSection() {
+const ideas = filter({
+  key: 'ideas',
+  label_en: 'Ideas',
+  label_id: 'Ide',
+  content: 'idea',
+  icon: 'lightbulb',
+  position: 4,
+})
+
+function renderSection(roles = ['product']) {
   return renderWithProviders(
     <>
       <FeedFiltersSection />
       <Toaster />
     </>,
-    { ...monitorFixture, roles: ['product'] },
+    { ...monitorFixture, roles },
   )
 }
 
@@ -93,6 +113,35 @@ describe('FeedFiltersSection', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['Terbaru', 'Teratas', 'Grafik & Media'])
+  })
+
+  it('marks the Ide tab as hidden from the app while idea tracking is off', async () => {
+    vi.mocked(feedFiltersApi.list).mockResolvedValue([...filters, { ...ideas, available: false }])
+    const { unmount } = renderSection()
+    const table = await screen.findByRole('table', { name: 'Daftar tab' })
+    const row = within(table).getByRole('row', { name: /Ide/ })
+    expect(within(row).getByText('Hanya post jejak ide')).toBeVisible()
+    expect(within(row).getByText(/Tidak tampil di aplikasi selama Jejak ide mati/)).toBeVisible()
+    expect(within(row).getByRole('switch', { name: 'Aktifkan tab Ide' })).toBeChecked()
+    expect(within(row).queryByRole('link')).not.toBeInTheDocument()
+    const preview = screen.getByRole('figure', { name: 'Pratinjau tab di aplikasi' })
+    expect(within(preview).queryByText('Ide')).not.toBeInTheDocument()
+    unmount()
+
+    renderSection(['cs_super_admin'])
+    const admin = await screen.findByRole('row', { name: /Ide/ })
+    expect(within(admin).getByRole('link', { name: 'Buka Jejak ide' })).toHaveAttribute(
+      'href',
+      '/community?tab=ideas',
+    )
+  })
+
+  it('shows the Ide tab in the preview when idea tracking is on', async () => {
+    vi.mocked(feedFiltersApi.list).mockResolvedValue([...filters, { ...ideas, available: true }])
+    renderSection()
+    const preview = await screen.findByRole('figure', { name: 'Pratinjau tab di aplikasi' })
+    expect(within(preview).getByText('Ide')).toBeInTheDocument()
+    expect(screen.queryByText(/Tidak tampil di aplikasi selama Jejak ide mati/)).not.toBeInTheDocument()
   })
 
   it('offers no way to add, edit, reorder, or delete tabs', async () => {

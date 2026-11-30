@@ -687,7 +687,7 @@ export const platform = {
   feedFilters: {
     pageTitle: 'Tab Stream',
     pageDescription:
-      'Empat tab bawaan di atas stream aplikasi: Terbaru, Teratas, Grafik & Media, dan Polling. Tab tidak bisa ditambah, dihapus, atau diurutkan ulang; hanya bisa dinyalakan atau dimatikan. Setiap perubahan tercatat di jejak audit.',
+      'Lima tab bawaan di atas stream aplikasi: Terbaru, Teratas, Grafik & Media, Polling, dan Ide. Tab tidak bisa ditambah, dihapus, atau diurutkan ulang; hanya bisa dinyalakan atau dimatikan. Setiap perubahan tercatat di jejak audit.',
     title: 'Daftar tab',
     subtitle: 'Tab yang dimatikan disembunyikan dari aplikasi saat aplikasi membaca daftar tab berikutnya.',
     previewTitle: 'Pratinjau tab di aplikasi',
@@ -700,7 +700,14 @@ export const platform = {
     },
     english: 'Inggris: {{label}}',
     sorts: { latest: 'Urut terbaru', top: 'Urut teratas (suka & komentar)' },
-    contents: { all: 'Semua post', media: 'Hanya post bergambar', poll: 'Hanya post polling' },
+    contents: {
+      all: 'Semua post',
+      media: 'Hanya post bergambar',
+      poll: 'Hanya post polling',
+      idea: 'Hanya post jejak ide',
+    },
+    ideasOff: 'Tidak tampil di aplikasi selama Jejak ide mati.',
+    openIdeas: 'Buka Jejak ide',
     enableLabel: 'Aktifkan tab {{name}}',
     turnedOn: 'Tab {{name}} diaktifkan',
     turnedOff: 'Tab {{name}} dinonaktifkan',

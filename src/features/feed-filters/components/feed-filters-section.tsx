@@ -1,8 +1,11 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { Switch } from '@/components/ui/controls'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAgent } from '@/features/auth/hooks'
+import { communityPageTabs } from '@/features/community/logic'
 import { QueryContent, SectionFrame, SettingsCard } from '@/features/settings/components/settings-ui'
 import { feedFilterErrorText } from '@/lib/error-text'
 import { stamp } from '@/lib/time'
@@ -10,9 +13,11 @@ import { stamp } from '@/lib/time'
 import { useFeedFilters, useSetFeedFilterEnabled } from '../hooks'
 import type { FeedFilter } from '../types'
 
+const shownInApp = (filter: FeedFilter) => filter.enabled && filter.available !== false
+
 function Preview({ filters }: { filters: FeedFilter[] }) {
   const { t } = useTranslation()
-  const shown = filters.filter((filter) => filter.enabled)
+  const shown = filters.filter(shownInApp)
   return (
     <figure className="flex flex-col gap-1.5" aria-label={t('platform.feedFilters.previewTitle')}>
       <figcaption className="text-xs text-muted-foreground">
@@ -37,6 +42,21 @@ function Preview({ filters }: { filters: FeedFilter[] }) {
         </ul>
       )}
     </figure>
+  )
+}
+
+function Unavailable() {
+  const { t } = useTranslation()
+  const agent = useAgent()
+  return (
+    <span className="mt-1 block text-warning">
+      {t('platform.feedFilters.ideasOff')}{' '}
+      {communityPageTabs(agent).includes('ideas') ? (
+        <Link to="/community" search={{ tab: 'ideas' }} className="underline underline-offset-2">
+          {t('platform.feedFilters.openIdeas')}
+        </Link>
+      ) : null}
+    </span>
   )
 }
 
@@ -83,6 +103,7 @@ function FeedFiltersCard({ filters }: { filters: FeedFilter[] }) {
                 <span className="block text-muted-foreground">
                   {t(`platform.feedFilters.contents.${filter.content ?? 'all'}`)}
                 </span>
+                {filter.available === false ? <Unavailable /> : null}
               </TableCell>
               <TableCell className="py-2">
                 <Switch
