@@ -681,7 +681,7 @@ export const platform: Translated<typeof source> = {
   feedFilters: {
     pageTitle: 'Stream tabs',
     pageDescription:
-      'Four built-in tabs above the app stream: Latest, Top, Chart & Media, and Polls. Tabs cannot be added, deleted, or reordered; they can only be turned on or off. Every change is recorded in the audit trail.',
+      'Five built-in tabs above the app stream: Latest, Top, Chart & Media, Polls, and Ideas. Tabs cannot be added, deleted, or reordered; they can only be turned on or off. Every change is recorded in the audit trail.',
     title: 'Tabs',
     subtitle: 'Disabled tabs are hidden from the app the next time it reads the tab list.',
     previewTitle: 'Tab preview in the app',
@@ -694,7 +694,14 @@ export const platform: Translated<typeof source> = {
     },
     english: 'English: {{label}}',
     sorts: { latest: 'Latest first', top: 'Top first (likes & comments)' },
-    contents: { all: 'All posts', media: 'Posts with images only', poll: 'Poll posts only' },
+    contents: {
+      all: 'All posts',
+      media: 'Posts with images only',
+      poll: 'Poll posts only',
+      idea: 'Idea posts only',
+    },
+    ideasOff: 'Not shown in the app while Idea tracking is off.',
+    openIdeas: 'Open Idea tracking',
     enableLabel: 'Enable tab {{name}}',
     turnedOn: 'Tab {{name}} enabled',
     turnedOff: 'Tab {{name}} disabled',

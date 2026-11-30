@@ -3,7 +3,7 @@ import type { StaffRef } from '@/features/community/types'
 export const feedSorts = ['latest', 'top'] as const
 export type FeedSort = (typeof feedSorts)[number]
 
-export const feedContents = ['media', 'poll'] as const
+export const feedContents = ['media', 'poll', 'idea'] as const
 export type FeedContent = (typeof feedContents)[number]
 
 export type FeedFilter = {
@@ -15,6 +15,7 @@ export type FeedFilter = {
   icon: string | null
   position: number
   enabled: boolean
+  available?: boolean
   updated_at: string | null
   updated_by: StaffRef
 }
