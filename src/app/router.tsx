@@ -76,7 +76,7 @@ const homeRoute = createRoute({
     if (hasCommunityAccess(context.agent)) throw redirect({ to: '/community' })
     if (canManageFeatures(context.agent)) throw redirect({ to: '/features' })
     if (canManageContent(context.agent)) throw redirect({ to: '/content' })
-    if (canOpenTradeShare(context.agent)) throw redirect({ to: '/compliance/trade-share' })
+    if (canOpenTradeShare(context.agent)) throw redirect({ to: '/trade-share' })
   },
   loader: () => loadStrings('labels', 'replies', 'help'),
   component: Home,
@@ -289,24 +289,35 @@ const complianceRetentionRoute = createRoute({
   ),
 })
 
-const complianceTradeShareRoute = createRoute({
+const tradeShareSearch = (search: Record<string, unknown>): { tab?: TradeShareTab; profile?: string } => {
+  const tab = text(search.tab)
+  const profile = text(search.profile)
+  return {
+    tab: tradeShareTabs.includes(tab as TradeShareTab) ? (tab as TradeShareTab) : undefined,
+    profile: profile && uuidPattern.test(profile) ? profile : undefined,
+  }
+}
+
+const tradeShareRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/compliance/trade-share',
+  path: '/trade-share',
   beforeLoad: ({ context }) => {
     if (!canOpenTradeShare(context.agent)) throw redirect({ to: '/' })
   },
-  validateSearch: (search: Record<string, unknown>): { tab?: TradeShareTab; profile?: string } => {
-    const tab = text(search.tab)
-    const profile = text(search.profile)
-    return {
-      tab: tradeShareTabs.includes(tab as TradeShareTab) ? (tab as TradeShareTab) : undefined,
-      profile: profile && uuidPattern.test(profile) ? profile : undefined,
-    }
-  },
+  validateSearch: tradeShareSearch,
   component: lazyRouteComponent(
     withStrings(() => import('@/features/trade-share/components/trade-share-page'), 'trade'),
     'TradeSharePage',
   ),
+})
+
+const legacyTradeShareRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/compliance/trade-share',
+  validateSearch: tradeShareSearch,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: '/trade-share', search, replace: true })
+  },
 })
 
 const systemRoute = createRoute({
@@ -397,7 +408,8 @@ const routeTree = rootRoute.addChildren([
   complianceLegalRoute,
   complianceEvidenceRoute,
   complianceRetentionRoute,
-  complianceTradeShareRoute,
+  tradeShareRoute,
+  legacyTradeShareRoute,
   systemRoute,
   nasabahRoute,
   communityRoute,

@@ -191,6 +191,13 @@ export const en: Translation = {
     systemCritical: '{{count}} critical alerts not handled',
     systemWarning: '{{count}} warnings not handled',
     tradeShare: 'Trade Sharing',
+    tradeShareTabs: {
+      applications: 'Applications',
+      traders: 'Traders',
+      monitoring: 'Monitoring',
+      lists: 'Lists',
+      settings: 'Settings',
+    },
   },
   tickets: {
     filter: 'Filter',
@@ -568,8 +575,7 @@ export const en: Translation = {
     communityHint:
       'Opens the Community menu; the tabs shown follow the permissions ticked. Can be given to any role. An account without any other role becomes community staff automatically.',
     tradeAccess: 'Trade Sharing permissions',
-    tradeHint:
-      'Compliance → Trade Sharing. Super Admins always hold all of these. Can be granted to any role.',
+    tradeHint: 'Trade Sharing menu. Super Admins always hold all of these. Can be granted to any role.',
     nasabahAccess: 'Customer account access',
     nasabahHint: 'Customer Accounts menu (data from the Customer API). Empty means the menu is hidden.',
     rolesHint: 'Tick everything that applies; the account menus combine every role and permission.',
@@ -2104,6 +2110,8 @@ export const en: Translation = {
     openTicket: 'Open ticket {{number}}',
     goTo: 'Go to {{section}}',
     communityTab: 'Go to Community › {{tab}}',
+    tradeShareTab: 'Go to Trade Sharing › {{tab}}',
+    settingsSection: 'Go to Settings › {{section}}',
     tab: '{{tab}} tab',
     setStatus: 'Status: {{status}}',
     toggleTheme: 'Switch theme',

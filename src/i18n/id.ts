@@ -189,6 +189,13 @@ export const id = {
     systemCritical: '{{count}} alert kritis belum ditangani',
     systemWarning: '{{count}} peringatan belum ditangani',
     tradeShare: 'Berbagi Trade',
+    tradeShareTabs: {
+      applications: 'Pengajuan',
+      traders: 'Trader',
+      monitoring: 'Pemantauan',
+      lists: 'Daftar',
+      settings: 'Pengaturan',
+    },
   },
   tickets: {
     filter: 'Filter',
@@ -566,7 +573,7 @@ export const id = {
       'Membuka menu Komunitas; tab yang tampil mengikuti izin yang dicentang. Bisa diberikan ke peran apa pun. Akun tanpa peran lain otomatis menjadi staf Komunitas.',
     tradeAccess: 'Izin Berbagi Trade',
     tradeHint:
-      'Menu Kepatuhan → Berbagi Trade. Super Admin selalu punya semua izin ini. Bisa diberikan ke peran apa pun.',
+      'Menu Berbagi Trade. Super Admin selalu punya semua izin ini. Bisa diberikan ke peran apa pun.',
     nasabahAccess: 'Akses Akun Nasabah',
     nasabahHint: 'Menu Akun Nasabah (data dari API Nasabah). Kosong berarti menu tidak tampil.',
     rolesHint: 'Centang semua yang sesuai; menu akun digabung dari setiap peran dan izin.',
@@ -2102,6 +2109,8 @@ export const id = {
     openTicket: 'Buka tiket {{number}}',
     goTo: 'Buka {{section}}',
     communityTab: 'Buka Komunitas › {{tab}}',
+    tradeShareTab: 'Buka Berbagi Trade › {{tab}}',
+    settingsSection: 'Buka Pengaturan › {{section}}',
     tab: 'Tab {{tab}}',
     setStatus: 'Status: {{status}}',
     toggleTheme: 'Ganti tema',

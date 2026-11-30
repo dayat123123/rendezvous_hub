@@ -101,28 +101,25 @@ describe('TopBar', () => {
     expect(screen.queryByText(/^Aktif \d+\/\d+$/)).not.toBeInTheDocument()
     expect(navLinks()).toEqual([
       'Layanan Nasabah',
+      'Pusat Bantuan',
+      'Komunitas',
+      'Berbagi Trade',
+      'Banner & Popup',
       'Dashboard',
       'Laporan',
-      'Komunitas',
-      'Pusat Bantuan',
-      'Banner & Popup',
-      'Berbagi Trade',
       'Pengaturan',
     ])
     expect(screen.getByRole('link', { name: 'Komunitas' })).toHaveAttribute('href', '/community')
-    expect(screen.getByRole('link', { name: 'Berbagi Trade' })).toHaveAttribute(
-      'href',
-      '/compliance/trade-share',
-    )
+    expect(screen.getByRole('link', { name: 'Berbagi Trade' })).toHaveAttribute('href', '/trade-share')
     expect(screen.queryByRole('link', { name: 'Relay Trade' })).not.toBeInTheDocument()
   })
 
-  it('shows Banner & Popup before Berbagi Trade and Pengaturan to Super Admins only', () => {
+  it('keeps the app features together and Banner & Popup for Super Admins only', () => {
     const { unmount } = renderWithProviders(<TopBar attention={0} caseAttention={0} />, monitorFixture)
     expect(screen.getByRole('link', { name: 'Banner & Popup' })).toHaveAttribute('href', '/features')
     const links = navLinks()
-    expect(links.indexOf('Banner & Popup')).toBe(links.indexOf('Berbagi Trade') - 1)
-    expect(links.indexOf('Berbagi Trade')).toBe(links.indexOf('Pengaturan') - 1)
+    expect(links.indexOf('Berbagi Trade')).toBe(links.indexOf('Komunitas') + 1)
+    expect(links.indexOf('Banner & Popup')).toBe(links.indexOf('Berbagi Trade') + 1)
     unmount()
 
     for (const roles of [['cs_agent'], ['compliance'], ['community']]) {
@@ -140,13 +137,13 @@ describe('TopBar', () => {
     })
     expect(navLinks()).toEqual([
       'Layanan Nasabah',
+      'Akun Nasabah',
+      'Pusat Bantuan',
+      'Komunitas',
+      'Berbagi Trade',
+      'Banner & Popup',
       'Dashboard',
       'Laporan',
-      'Akun Nasabah',
-      'Komunitas',
-      'Pusat Bantuan',
-      'Banner & Popup',
-      'Berbagi Trade',
       'Pengaturan',
     ])
   })
@@ -166,12 +163,12 @@ describe('TopBar', () => {
 
     expect(navLinks()).toEqual([
       'Layanan Nasabah',
+      'Pusat Bantuan',
+      'Komunitas',
+      'Berbagi Trade',
+      'Banner & Popup',
       'Dashboard',
       'Laporan',
-      'Komunitas',
-      'Pusat Bantuan',
-      'Banner & Popup',
-      'Berbagi Trade',
       'Kesehatan sistem',
       'Pengaturan',
     ])
@@ -205,23 +202,34 @@ describe('TopBar', () => {
       'Kebijakan konten',
       'Dokumen hukum',
       'Retensi data',
-      'Berbagi Trade',
       'Jejak Audit',
       'Bukti',
     ])
+    expect(links).toContain('Berbagi Trade')
     expect(within(list).getByText('Pengaduan nasabah')).toBeVisible()
     expect(within(list).getByText('Aturan')).toBeVisible()
     expect(within(list).getByText('Catatan & bukti')).toBeVisible()
   })
 
-  it('adds Berbagi Trade to the compliance menus only with a trade permission', () => {
+  it('shows Berbagi Trade as its own menu, outside the compliance pages, only with a trade permission', () => {
     const { unmount } = renderWithProviders(<TopBar attention={0} caseAttention={0} />, {
       ...agentFixture,
       roles: ['compliance'],
       trade_permissions: ['trade_share.review'],
     })
     const links = navLinks()
-    expect(links.indexOf('Berbagi Trade')).toBe(links.indexOf('Retensi data') + 1)
+    expect(links[0]).toBe('Berbagi Trade')
+    expect(links.slice(1)).toEqual([
+      'Ringkasan',
+      'Kasus',
+      'Tenggat pengaduan',
+      'Kebijakan konten',
+      'Dokumen hukum',
+      'Retensi data',
+      'Jejak Audit',
+      'Bukti',
+    ])
+    expect(screen.getByRole('link', { name: 'Berbagi Trade' })).toHaveAttribute('href', '/trade-share')
     unmount()
 
     renderWithProviders(<TopBar attention={0} caseAttention={0} />, {

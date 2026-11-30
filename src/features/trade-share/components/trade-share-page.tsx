@@ -35,7 +35,7 @@ export function TradeSharePage() {
   const profile = search.profile ?? null
 
   const go = (next: { tab: TradeShareTab; profile?: string }) =>
-    void navigate({ to: '/compliance/trade-share', search: next })
+    void navigate({ to: '/trade-share', search: next })
   const open = (id: string) => go({ tab, profile: id })
 
   const panels: Record<TradeShareTab, () => React.ReactNode> = {

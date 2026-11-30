@@ -42,34 +42,41 @@ describe('router', () => {
     const operator = { ...agentFixture, roles: ['community'], trade_permissions: ['trade_relay.operate'] }
     expect((await open('/system?tab=relay', operator)).pathname).toBe('/')
     expect((await open('/system', { ...operator, trade_permissions: ['trade_share.review'] })).pathname).toBe(
-      '/compliance/trade-share',
+      '/trade-share',
     )
     expect((await open('/system?tab=relay', monitorFixture)).search).toEqual({ section: 'systemHealth' })
   })
 
   it('opens Berbagi Trade to Super Admins and trade_share staff, keeping a valid tab and profile', async () => {
     const profile = '44444444-4444-4444-8444-444444444444'
-    const location = await open(`/compliance/trade-share?tab=monitoring&profile=${profile}`, monitorFixture)
-    expect(location.pathname).toBe('/compliance/trade-share')
+    const location = await open(`/trade-share?tab=monitoring&profile=${profile}`, monitorFixture)
+    expect(location.pathname).toBe('/trade-share')
     expect(location.search).toEqual({ tab: 'monitoring', profile })
+
+    const moved = await open(`/compliance/trade-share?tab=settings&profile=${profile}`, monitorFixture)
+    expect(moved.pathname).toBe('/trade-share')
+    expect(moved.search).toEqual({ tab: 'settings', profile })
 
     const reviewer = { ...agentFixture, roles: ['compliance'], trade_permissions: ['trade_share.review'] }
     const router = createAppRouter(reviewer)
     router.update({
       ...router.options,
-      history: createMemoryHistory({ initialEntries: ['/compliance/trade-share?tab=nope&profile=budi'] }),
+      history: createMemoryHistory({ initialEntries: ['/trade-share?tab=nope&profile=budi'] }),
     })
     await router.load()
-    expect(router.state.location.pathname).toBe('/compliance/trade-share')
+    expect(router.state.location.pathname).toBe('/trade-share')
     expect(router.state.matches.at(-1)?.search).toEqual({})
 
     const manager = { ...agentFixture, roles: [], trade_permissions: ['trade_share.manage'] }
-    expect((await open('/', manager)).pathname).toBe('/compliance/trade-share')
+    expect((await open('/', manager)).pathname).toBe('/trade-share')
 
+    expect((await open('/trade-share', { ...agentFixture, roles: ['compliance'] })).pathname).toBe(
+      '/compliance',
+    )
     expect((await open('/compliance/trade-share', { ...agentFixture, roles: ['compliance'] })).pathname).toBe(
       '/compliance',
     )
-    expect((await open('/compliance/trade-share', agentFixture)).pathname).toBe('/')
+    expect((await open('/trade-share', agentFixture)).pathname).toBe('/')
   })
 
   it('opens a Pengaturan section from the address and drops unknown sections', async () => {

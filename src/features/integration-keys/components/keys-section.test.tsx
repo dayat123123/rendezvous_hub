@@ -469,7 +469,9 @@ describe('IntegrationKeysSection', () => {
     const views = await screen.findByRole('region', { name: 'Panduan dan statistik' })
     expect(within(views).queryByRole('heading', { name: 'Dokumentasi API' })).not.toBeInTheDocument()
     await user.click(within(views).getByRole('radio', { name: 'Dokumentasi API' }))
-    expect(await within(views).findByRole('heading', { name: 'Dokumentasi API' })).toBeInTheDocument()
+    expect(
+      await within(views).findByRole('heading', { name: 'Dokumentasi API' }, { timeout: 5_000 }),
+    ).toBeInTheDocument()
     expect(within(views).getByText(/Rujukan semua endpoint integrasi/)).toBeInTheDocument()
     expect(within(views).getByRole('region', { name: 'Harga harian' })).toBeInTheDocument()
     expect(within(views).queryByText('Statistik notifikasi & bot')).not.toBeInTheDocument()

@@ -99,4 +99,27 @@ describe('CommandPalette', () => {
 
     expect(screen.queryByRole('option', { name: /Riset/ })).not.toBeInTheDocument()
   })
+
+  it('opens each Pengaturan section directly for Super Admins', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<CommandPalette onOpenTicket={vi.fn()} />, monitorFixture)
+
+    expect(screen.getByRole('option', { name: 'Buka Pengaturan › Keamanan login' })).toBeInTheDocument()
+    await user.click(screen.getByRole('option', { name: 'Buka Pengaturan › API Integrasi' }))
+
+    expect(navigate).toHaveBeenCalledWith({ to: '/settings', search: { section: 'apiKeys' } })
+  })
+
+  it('opens Berbagi Trade and its tabs at the new address for trade staff', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<CommandPalette onOpenTicket={vi.fn()} />, {
+      ...agentFixture,
+      trade_permissions: ['trade_share.review'],
+    })
+
+    expect(screen.queryByRole('option', { name: /Buka Pengaturan ›/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Buka Berbagi Trade' })).toBeInTheDocument()
+    await user.click(screen.getByRole('option', { name: 'Buka Berbagi Trade › Pemantauan' }))
+    expect(navigate).toHaveBeenCalledWith({ to: '/trade-share', search: { tab: 'monitoring' } })
+  })
 })

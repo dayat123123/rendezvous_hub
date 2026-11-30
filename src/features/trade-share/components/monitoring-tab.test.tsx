@@ -130,6 +130,10 @@ describe('MonitoringTab', () => {
     expect(value('Total event')).toBe('130')
     expect(value('Batch')).toBe('2')
     expect(within(card).queryByText('OLT belum pernah sinkron.')).not.toBeInTheDocument()
+    expect(within(card).getByRole('link', { name: 'Buka API Integrasi' })).toHaveAttribute(
+      'href',
+      '/settings?section=apiKeys',
+    )
   })
 
   it('points Super Admins to Pengaturan > API Integrasi when OLT never synced', async () => {

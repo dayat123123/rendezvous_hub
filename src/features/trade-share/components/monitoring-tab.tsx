@@ -145,11 +145,17 @@ function Ingest({ ingest }: { ingest: TradeIngest }) {
       titleId="trade-ingest-title"
       className="lg:col-span-2"
     >
-      {ingest.last_sync_at === null ? (
+      {ingest.last_sync_at === null || isSuperAdmin(me) ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2.5">
           <div className="min-w-0">
-            <p className="text-row font-medium">{t('trade.monitoring.ingest.neverSynced')}</p>
-            <p className="text-row">{t('trade.monitoring.ingest.neverSyncedHint')}</p>
+            {ingest.last_sync_at === null ? (
+              <>
+                <p className="text-row font-medium">{t('trade.monitoring.ingest.neverSynced')}</p>
+                <p className="text-row">{t('trade.monitoring.ingest.neverSyncedHint')}</p>
+              </>
+            ) : (
+              <p className="text-row">{t('trade.monitoring.ingest.keyHint')}</p>
+            )}
           </div>
           {isSuperAdmin(me) ? (
             <Link

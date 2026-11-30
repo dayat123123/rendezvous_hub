@@ -11,7 +11,7 @@ import {
   SearchIcon,
   UserRoundIcon,
 } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { Fragment, lazy, Suspense, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Logo } from '@/components/logo'
@@ -80,7 +80,7 @@ type NavTarget =
   | '/compliance/legal'
   | '/compliance/evidence'
   | '/compliance/retention'
-  | '/compliance/trade-share'
+  | '/trade-share'
   | '/nasabah'
   | '/community'
   | '/system'
@@ -355,7 +355,6 @@ export function TopBar({ attention, caseAttention }: { attention: number; caseAt
         { to: '/compliance/content', label: t('nav.contentPolicy') },
         { to: '/compliance/legal', label: t('nav.legal') },
         { to: '/compliance/retention', label: t('nav.retention') },
-        ...(tradeShare ? [{ to: '/compliance/trade-share' as const, label: t('nav.tradeShare') }] : []),
       ],
     },
     {
@@ -367,68 +366,78 @@ export function TopBar({ attention, caseAttention }: { attention: number; caseAt
     },
   ]
   const complianceItems = complianceGroups.flatMap((group) => group.items)
+  const healthCountLabel = health
+    ? t(health.severity === 'critical' ? 'nav.systemCritical' : 'nav.systemWarning', { count: health.count })
+    : undefined
+  const healthTone = health?.tone === 'warn' ? 'warning' : 'danger'
+  const navSections = [
+    [
+      tickets ? <NavLink key="tickets" to="/" label={t('nav.tickets')} /> : null,
+      hasNasabah(agent) ? <NavLink key="nasabah" to="/nasabah" label={t('nav.nasabah')} /> : null,
+      canManageContent(agent) ? <NavLink key="content" to="/content" label={t('nav.content')} /> : null,
+    ],
+    [
+      canOpenCommunity(agent) ? (
+        <NavLink
+          key="community"
+          to="/community"
+          label={t('nav.community')}
+          count={communityCount || undefined}
+          countLabel={t('nav.communityAttention', { count: communityCount })}
+        />
+      ) : null,
+      tradeShare ? <NavLink key="trade-share" to="/trade-share" label={t('nav.tradeShare')} /> : null,
+      canManageFeatures(agent) ? (
+        <NavLink key="features" to="/features" label={t('nav.featuresCampaigns')} />
+      ) : null,
+    ],
+    compliance && groupCompliance
+      ? [<NavMenu key="compliance" label={t('nav.complianceMenu')} groups={complianceGroups} />]
+      : compliance
+        ? complianceItems.map((item) => <NavLink key={item.to} {...item} />)
+        : [],
+    [
+      superAdmin ? (
+        <NavLink key="dashboard" to="/dashboard" label={t('nav.dashboard')} count={attention || undefined} />
+      ) : null,
+      superAdmin ? <NavLink key="reports" to="/reports" label={t('nav.reports')} /> : null,
+      showSystem ? (
+        <NavLink
+          key="system"
+          to="/system"
+          label={t('nav.system')}
+          count={health?.count}
+          tone={healthTone}
+          countLabel={healthCountLabel}
+        />
+      ) : null,
+    ],
+    [
+      superAdmin ? (
+        <NavLink
+          key="settings"
+          to="/settings"
+          label={t('nav.settings')}
+          count={showSystem ? undefined : health?.count}
+          tone={healthTone}
+          countLabel={showSystem ? undefined : healthCountLabel}
+        />
+      ) : null,
+    ],
+  ]
+    .map((items) => items.filter((item): item is ReactElement => item !== null))
+    .filter((items) => items.length > 0)
   const [dialog, setDialog] = useState<AccountDialog | null>(null)
   return (
     <header className="flex h-12 shrink-0 items-center gap-3 border-b bg-background px-3 lg:px-4">
       <Logo className="mr-2 hidden sm:flex" />
       <nav aria-label="Menu" className="flex min-w-0 items-center overflow-x-auto">
-        {tickets ? <NavLink to="/" label={t('nav.tickets')} /> : null}
-        {superAdmin ? (
-          <>
-            <NavLink to="/dashboard" label={t('nav.dashboard')} count={attention || undefined} />
-            <NavLink to="/reports" label={t('nav.reports')} />
-          </>
-        ) : null}
-        {hasNasabah(agent) ? <NavLink to="/nasabah" label={t('nav.nasabah')} /> : null}
-        {canOpenCommunity(agent) ? (
-          <NavLink
-            to="/community"
-            label={t('nav.community')}
-            count={communityCount || undefined}
-            countLabel={t('nav.communityAttention', { count: communityCount })}
-          />
-        ) : null}
-        {canManageContent(agent) ? <NavLink to="/content" label={t('nav.content')} /> : null}
-        {canManageFeatures(agent) ? <NavLink to="/features" label={t('nav.featuresCampaigns')} /> : null}
-        {tradeShare && !compliance ? (
-          <NavLink to="/compliance/trade-share" label={t('nav.tradeShare')} />
-        ) : null}
-        {showSystem ? (
-          <NavLink
-            to="/system"
-            label={t('nav.system')}
-            count={health?.count}
-            tone={health?.tone === 'warn' ? 'warning' : 'danger'}
-            countLabel={
-              health
-                ? t(health.severity === 'critical' ? 'nav.systemCritical' : 'nav.systemWarning', {
-                    count: health.count,
-                  })
-                : undefined
-            }
-          />
-        ) : null}
-        {compliance && groupCompliance ? (
-          <NavMenu label={t('nav.complianceMenu')} groups={complianceGroups} />
-        ) : null}
-        {compliance && !groupCompliance
-          ? complianceItems.map((item) => <NavLink key={item.to} {...item} />)
-          : null}
-        {superAdmin ? (
-          <NavLink
-            to="/settings"
-            label={t('nav.settings')}
-            count={showSystem ? undefined : health?.count}
-            tone={health?.tone === 'warn' ? 'warning' : 'danger'}
-            countLabel={
-              !showSystem && health
-                ? t(health.severity === 'critical' ? 'nav.systemCritical' : 'nav.systemWarning', {
-                    count: health.count,
-                  })
-                : undefined
-            }
-          />
-        ) : null}
+        {navSections.map((items, index) => (
+          <Fragment key={index}>
+            {index > 0 ? <span aria-hidden="true" className="mx-1.5 h-4 w-px shrink-0 bg-border" /> : null}
+            {items}
+          </Fragment>
+        ))}
       </nav>
       <div className="@container hidden min-w-12 flex-1 justify-center px-2 lg:flex">
         <button

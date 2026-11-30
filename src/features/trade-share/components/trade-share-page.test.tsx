@@ -79,7 +79,7 @@ describe('TradeSharePage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Buka Hidayat' }))
     expect(router.navigate).toHaveBeenCalledWith({
-      to: '/compliance/trade-share',
+      to: '/trade-share',
       search: { tab: 'applications', profile: pending.profile.id },
     })
   })

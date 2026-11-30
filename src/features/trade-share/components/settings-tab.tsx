@@ -1,10 +1,11 @@
+import { Link } from '@tanstack/react-router'
 import { LoaderCircleIcon, PowerIcon, PowerOffIcon, ShieldAlertIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { ReasonDialog } from '@/components/reason-dialog'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox, Switch } from '@/components/ui/controls'
 import {
   Dialog,
@@ -18,7 +19,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useAgent } from '@/features/auth/hooks'
-import { canManageTradeShare } from '@/features/presence/types'
+import { useLegalOverview } from '@/features/legal/hooks'
+import type { LegalKind } from '@/features/legal/types'
+import { canManageTradeShare, isCompliance } from '@/features/presence/types'
 import { QueryContent } from '@/features/settings/components/settings-ui'
 import { ToneBadge } from '@/features/system/components/system-ui'
 import { tradeErrorText } from '@/lib/error-text'
@@ -383,6 +386,71 @@ const groups: { key: 'access' | 'delivery' | 'limits'; names: TradeSettingName[]
   },
 ]
 
+const customerDocuments: readonly LegalKind[] = ['trade_share_terms', 'trade_share_risk']
+
+function DocumentStatus() {
+  const { t } = useTranslation()
+  const overview = useLegalOverview()
+  return (
+    <>
+      <ul className="flex flex-col">
+        {customerDocuments.map((kind) => {
+          const state = overview.data?.kinds.find((item) => item.kind === kind)
+          const current = state?.current ?? null
+          const scheduled = state?.scheduled ?? null
+          return (
+            <li
+              key={kind}
+              className="flex items-center justify-between gap-3 border-b py-2 text-row last:border-b-0"
+            >
+              <span className="min-w-0">{t(`legal.kinds.${kind}`)}</span>
+              {overview.isPending ? (
+                <LoaderCircleIcon className="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+              ) : current ? (
+                <ToneBadge tone="ok">
+                  {t('trade.settings.documents.live', { version: current.version })}
+                </ToneBadge>
+              ) : scheduled ? (
+                <ToneBadge tone="warn">
+                  {t('trade.settings.documents.scheduled', { version: scheduled.version })}
+                </ToneBadge>
+              ) : (
+                <ToneBadge tone="late">{t('trade.settings.documents.missing')}</ToneBadge>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <Link
+        to="/compliance/legal"
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'self-start')}
+      >
+        {t('trade.settings.documents.open')}
+      </Link>
+    </>
+  )
+}
+
+function CustomerDocuments() {
+  const { t } = useTranslation()
+  const me = useAgent()
+  return (
+    <section aria-labelledby="trade-settings-documents" className="flex flex-col gap-3">
+      <div>
+        <h2 id="trade-settings-documents" className="border-b pb-2 text-panel font-semibold">
+          {t('trade.settings.documents.title')}
+        </h2>
+        <p className="pt-2 text-xs text-muted-foreground">{t('trade.settings.documents.hint')}</p>
+      </div>
+      {isCompliance(me) ? (
+        <DocumentStatus />
+      ) : (
+        <p className="text-row text-muted-foreground">{t('trade.settings.documents.othersHint')}</p>
+      )}
+    </section>
+  )
+}
+
 export function SettingsTab() {
   const { t } = useTranslation()
   const me = useAgent()
@@ -396,6 +464,7 @@ export function SettingsTab() {
           <div className="flex flex-col gap-6">
             <KillSwitch setting={byName.get('enabled')} manage={manage} />
             {manage ? null : <p className="text-xs text-muted-foreground">{t('trade.settings.readOnly')}</p>}
+            <CustomerDocuments />
             {groups.map((group) => (
               <section
                 key={group.key}

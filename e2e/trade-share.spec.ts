@@ -5,7 +5,7 @@ import { signIn } from './support/staff'
 test('Super Admin membuka Berbagi Trade dan melihat data dari OLT', async ({ page }) => {
   await signIn(page, 'Sinta')
 
-  await page.goto('/compliance/trade-share')
+  await page.goto('/trade-share')
   await expect(page.getByRole('heading', { name: 'Berbagi Trade' })).toBeVisible()
   for (const tab of ['Pengajuan', 'Trader', 'Pemantauan', 'Daftar', 'Pengaturan']) {
     await expect(page.getByRole('tab', { name: tab, exact: true })).toBeVisible()

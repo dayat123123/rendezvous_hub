@@ -247,6 +247,8 @@ export const trade = {
       neverSyncedHint:
         'Buat API key dengan izin "Aktivitas order" di Pengaturan → API Integrasi, lalu serahkan ke tim OLT.',
       openApiKeys: 'Buka API Integrasi',
+      keyHint:
+        'OLT mengirim data dengan API key berizin Aktivitas order. Buat, batasi IP, atau cabut key di API Integrasi.',
       exactTime: '{{time}} WIB',
       today: 'Event hari ini',
       todayHint: 'Hitungan server per hasil. Isi event yang dibuang tidak disimpan.',
@@ -390,6 +392,15 @@ export const trade = {
     turnedOn: 'Berbagi Trade dinyalakan',
     changedAt: 'Diubah {{time}}',
     readOnly: 'Hanya baca. Mengubah pengaturan butuh izin Kelola Berbagi Trade.',
+    documents: {
+      title: 'Dokumen untuk nasabah',
+      hint: 'Trader menyetujui S&K saat mengajukan, pelanggan menyetujui Pernyataan Risiko saat berlangganan. Selama belum terbit, pengajuan dan langganan tidak bisa dilakukan.',
+      live: 'Berlaku · versi {{version}}',
+      scheduled: 'Terjadwal · versi {{version}}',
+      missing: 'Belum terbit',
+      open: 'Buka Dokumen hukum',
+      othersHint: 'Diterbitkan staf Kepatuhan di Kepatuhan → Dokumen hukum.',
+    },
     editTitle: 'Ubah {{name}}',
     saved: '{{name}} disimpan',
     unchanged: 'Nilai belum berubah.',
