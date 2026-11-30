@@ -7,6 +7,7 @@ export const keyScopes = [
   'health_read',
   'research',
   'market_data',
+  'order_events',
 ] as const
 export type KeyScope = (typeof keyScopes)[number]
 
@@ -162,6 +163,8 @@ export const MAX_CIDRS = 20
 export const REVOKE_REASON_MIN = 5
 export const REVOKE_REASON_MAX = 500
 
+export type StatusCodes = Record<string, string[] | undefined>
+
 export type ApiOperation = {
   id: string
   method: string
@@ -173,7 +176,7 @@ export type ApiOperation = {
   request_type: string | null
   request_example: unknown
   response_example: unknown
-  errors: Record<string, string[]>
+  errors: StatusCodes
   guide: string
 }
 

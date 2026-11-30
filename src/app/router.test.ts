@@ -1,7 +1,5 @@
 import { createMemoryHistory } from '@tanstack/react-router'
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('@/lib/nav-config', () => ({ SHOW_SYSTEM_HEALTH_NAV: false, SHOW_TRADE_SHARE: true }))
+import { describe, expect, it } from 'vitest'
 
 import type { AgentProfile } from '@/features/presence/types'
 import { agentFixture, monitorFixture } from '@/test/fixtures'
@@ -40,14 +38,13 @@ describe('router', () => {
     expect((await open('/system', agentFixture)).pathname).toBe('/')
   })
 
-  it('opens /system to relay operators but not to staff without the permission', async () => {
+  it('keeps /system closed to staff who are not Super Admin, including old relay operators', async () => {
     const operator = { ...agentFixture, roles: ['community'], trade_permissions: ['trade_relay.operate'] }
-    expect((await open('/system?tab=relay', operator)).pathname).toBe('/system')
-    expect((await open('/', operator)).pathname).toBe('/system')
+    expect((await open('/system?tab=relay', operator)).pathname).toBe('/')
     expect((await open('/system', { ...operator, trade_permissions: ['trade_share.review'] })).pathname).toBe(
       '/compliance/trade-share',
     )
-    expect((await open('/system', { ...operator, trade_permissions: [] })).pathname).toBe('/')
+    expect((await open('/system?tab=relay', monitorFixture)).search).toEqual({ section: 'systemHealth' })
   })
 
   it('opens Berbagi Trade to Super Admins and trade_share staff, keeping a valid tab and profile', async () => {
@@ -76,19 +73,19 @@ describe('router', () => {
   })
 
   it('opens a Pengaturan section from the address and drops unknown sections', async () => {
-    const location = await open('/settings?section=tradeRelay', monitorFixture)
+    const location = await open('/settings?section=apiKeys', monitorFixture)
     expect(location.pathname).toBe('/settings')
-    expect(location.search).toEqual({ section: 'tradeRelay' })
+    expect(location.search).toEqual({ section: 'apiKeys' })
 
     const router = createAppRouter(monitorFixture)
     router.update({
       ...router.options,
-      history: createMemoryHistory({ initialEntries: ['/settings?section=nope'] }),
+      history: createMemoryHistory({ initialEntries: ['/settings?section=tradeRelay'] }),
     })
     await router.load()
     expect(router.state.matches.at(-1)?.search).toEqual({})
 
-    expect((await open('/settings?section=tradeRelay', agentFixture)).pathname).toBe('/')
+    expect((await open('/settings?section=apiKeys', agentFixture)).pathname).toBe('/')
   }, 30_000)
 
   it('opens /features to Super Admins only and keeps a known tab from the search param', async () => {

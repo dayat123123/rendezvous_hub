@@ -50,8 +50,8 @@ function data(overrides: Partial<SystemNodes> = {}): SystemNodes {
         container({ name: 'olt-social-rest-2', replica: 2, health: 'unhealthy' }),
         container({ service: 'db', name: 'olt-social-db-1', cpu_percent: 12 }),
         container({
-          service: 'trade-relay',
-          name: 'olt-social-trade-relay-1',
+          service: 'janitor',
+          name: 'olt-social-janitor-1',
           state: 'exited',
           health: 'unhealthy',
           finished_at: new Date(now.getTime() - 86_400_000).toISOString(),
@@ -89,7 +89,7 @@ describe('MapTab', () => {
     expect(within(screen.getByRole('region', { name: 'Gerbang' })).getByText('kong')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Data' })).getByText('db')).toBeInTheDocument()
     const workers = screen.getByRole('region', { name: 'Pekerja' })
-    expect(within(workers).getByRole('button', { name: 'Buka detail trade-relay' })).toHaveTextContent(
+    expect(within(workers).getByRole('button', { name: 'Buka detail janitor' })).toHaveTextContent(
       '0/1 replika',
     )
     expect(screen.getByRole('status')).toHaveTextContent(/Live\s*Diperbarui \d+ dtk lalu/)
@@ -119,8 +119,8 @@ describe('MapTab', () => {
     vi.mocked(systemApi.nodes).mockResolvedValue(data())
     renderWithProviders(<MapTab />, monitorFixture)
 
-    await user.click(await screen.findByRole('button', { name: 'Buka detail trade-relay' }))
-    const sheet = await screen.findByRole('dialog', { name: 'trade-relay' })
+    await user.click(await screen.findByRole('button', { name: 'Buka detail janitor' }))
+    const sheet = await screen.findByRole('dialog', { name: 'janitor' })
     expect(within(sheet).getAllByText('Dimatikan').length).toBeGreaterThan(0)
     expect(within(sheet).queryByText('Tidak sehat')).not.toBeInTheDocument()
   })

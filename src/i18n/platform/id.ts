@@ -32,6 +32,7 @@ export const platform = {
       health_read: 'Baca kesehatan sistem',
       research: 'Kirim riset',
       market_data: 'Kirim harga harian',
+      order_events: 'Aktivitas order',
     },
     scopeHints: {
       notify:
@@ -45,6 +46,8 @@ export const platform = {
         'Sistem mengirim bahan riset, saat ini file laporan keuangan emiten (instance.zip XBRL dari IDX). Ringkasannya menjadi postingan resmi yang menunggu persetujuan di Komunitas → Riset.',
       market_data:
         'OLT mengirim harga penutupan harian (OHLC) semua saham setiap hari bursa setelah pasar tutup. Dipakai untuk menilai Jejak ide di Komunitas.',
+      order_events:
+        'Kirim aktivitas order dan trade nasabah trader untuk Berbagi Trade, ambil daftar trader.',
     },
     status: { active: 'Aktif', disabled: 'Nonaktif', revoked: 'Dicabut' },
     anyIp: 'Semua IP',
@@ -232,6 +235,8 @@ export const platform = {
       errors: 'Kode galat',
       status: 'Status HTTP',
       codes: 'Kode',
+      otherStatuses: 'Jawaban lain',
+      notModified: 'Tidak berubah. Tanpa body; tetap pakai data dari jawaban sebelumnya.',
     },
     stats: {
       title: 'Statistik notifikasi & bot',

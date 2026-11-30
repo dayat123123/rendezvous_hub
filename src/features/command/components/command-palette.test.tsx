@@ -9,10 +9,7 @@ import { renderWithProviders } from '@/test/render'
 import { useOverlays } from '../bus'
 import { CommandPalette } from './command-palette'
 
-const nav = vi.hoisted(() => ({ SHOW_SYSTEM_HEALTH_NAV: false, SHOW_TRADE_SHARE: true }))
 const navigate = vi.hoisted(() => vi.fn())
-
-vi.mock('@/lib/nav-config', () => nav)
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof RouterModule>()
@@ -33,7 +30,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  nav.SHOW_SYSTEM_HEALTH_NAV = false
   useOverlays.setState({ palette: false })
 })
 
@@ -51,13 +47,6 @@ describe('CommandPalette', () => {
     renderWithProviders(<CommandPalette onOpenTicket={vi.fn()} />, monitorFixture)
 
     expect(screen.getByRole('option', { name: 'Buka Pengaturan' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Buka Kesehatan sistem' })).toBeInTheDocument()
-  })
-
-  it('lists Kesehatan sistem again when the switch is on', () => {
-    nav.SHOW_SYSTEM_HEALTH_NAV = true
-    renderWithProviders(<CommandPalette onOpenTicket={vi.fn()} />, monitorFixture)
-
     expect(screen.getByRole('option', { name: 'Buka Kesehatan sistem' })).toBeInTheDocument()
   })
 

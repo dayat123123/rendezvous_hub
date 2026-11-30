@@ -1,6 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('@/lib/nav-config', () => ({ SHOW_SYSTEM_HEALTH_NAV: false, SHOW_TRADE_SHARE: true }))
+import { describe, expect, it } from 'vitest'
 
 import { agentFixture } from '@/test/fixtures'
 
@@ -9,7 +7,6 @@ import {
   canManageFeatures,
   canManageTradeShare,
   canOpenTradeShare,
-  canOperateRelay,
   canReviewTradeShare,
   canViewTickets,
   isMonitor,
@@ -41,15 +38,14 @@ describe('trade permissions', () => {
 
     const reviewer = { roles: ['compliance'], trade_permissions: ['trade_share.review'] }
     const manager = { roles: ['community'], trade_permissions: ['trade_share.manage'] }
-    const operator = { roles: ['cs_agent'], trade_permissions: ['trade_relay.operate'] }
+    const stale = { roles: ['cs_agent'], trade_permissions: ['trade_relay.operate'] }
     const admin = { roles: ['cs_super_admin'], trade_permissions: [] }
     const plain = { roles: ['compliance'], trade_permissions: [] }
-    const all = [reviewer, manager, operator, admin, plain]
+    const all = [reviewer, manager, stale, admin, plain]
 
     expect(all.map(canOpenTradeShare)).toEqual([true, true, false, true, false])
     expect(all.map(canReviewTradeShare)).toEqual([true, false, false, true, false])
     expect(all.map(canManageTradeShare)).toEqual([false, true, false, true, false])
-    expect(all.map(canOperateRelay)).toEqual([false, false, true, true, false])
   })
 })
 

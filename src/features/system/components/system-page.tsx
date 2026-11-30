@@ -1,13 +1,9 @@
-import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { SectionBoundary } from '@/components/states'
-import { useAgent } from '@/features/auth/hooks'
-import { isSuperAdmin } from '@/features/presence/types'
-import { RelayTab } from '@/features/trade-share/relay/components/relay-tab'
 import { cn } from '@/lib/utils'
 
-import { relayOnlyTabs, superAdminTabs, type SystemTab } from '../types'
+import type { SystemTab } from '../types'
 import { AlertsTab } from './alerts-tab'
 import { BackupTab } from './backup-tab'
 import { HealerTab } from './healer-tab'
@@ -20,7 +16,6 @@ const panels: Record<SystemTab, () => React.ReactNode> = {
   healer: () => <HealerTab />,
   backup: () => <BackupTab />,
   alerts: () => <AlertsTab />,
-  relay: () => <RelayTab />,
 }
 
 export function SystemTabs({
@@ -71,29 +66,5 @@ export function SystemTabs({
         </SectionBoundary>
       </div>
     </>
-  )
-}
-
-export function SystemPage() {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  const agent = useAgent()
-  const search: { tab?: string } = useSearch({ strict: false })
-  const tabs = isSuperAdmin(agent) ? superAdminTabs : relayOnlyTabs
-  const tab: SystemTab = tabs.find((item) => item === search.tab) ?? tabs[0] ?? 'status'
-  return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-5 lg:px-6">
-        <header>
-          <h1 className="text-lg font-semibold">{t('system.title')}</h1>
-          <p className="max-w-3xl text-row text-muted-foreground">{t('system.subtitle')}</p>
-        </header>
-        <SystemTabs
-          tabs={tabs}
-          tab={tab}
-          onSelect={(next) => void navigate({ to: '/system', search: { tab: next } })}
-        />
-      </div>
-    </div>
   )
 }

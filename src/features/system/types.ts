@@ -1,15 +1,7 @@
-import { SHOW_TRADE_SHARE } from '@/lib/nav-config'
-
-export const systemTabs = ['map', 'status', 'healer', 'backup', 'alerts', 'relay'] as const
+export const systemTabs = ['map', 'status', 'healer', 'backup', 'alerts'] as const
 export type SystemTab = (typeof systemTabs)[number]
 
-export const relayOnlyTabs: readonly SystemTab[] = ['relay']
-
-export const superAdminTabs: readonly SystemTab[] = SHOW_TRADE_SHARE
-  ? systemTabs
-  : systemTabs.filter((tab) => tab !== 'relay')
-
-export const healthTabs: readonly SystemTab[] = superAdminTabs.filter(
+export const healthTabs: readonly SystemTab[] = systemTabs.filter(
   (tab) => tab !== 'backup' && tab !== 'alerts',
 )
 

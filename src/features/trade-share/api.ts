@@ -50,8 +50,14 @@ function dashboard(raw: TradeDashboard): TradeDashboard {
     traders: raw.traders ?? {},
     subscriptions: raw.subscriptions ?? { active: 0, pending: 0, muted: 0 },
     deliveries_today: raw.deliveries_today ?? { recipients: 0, pushed: 0, capped: 0 },
-    relay_today: raw.relay_today ?? {},
-    relay_health: raw.relay_health ?? [],
+    ingest: {
+      accounts: raw.ingest?.accounts ?? 0,
+      accounts_version: raw.ingest?.accounts_version ?? 0,
+      last_sync_at: raw.ingest?.last_sync_at ?? null,
+      last_batch_at: raw.ingest?.last_batch_at ?? null,
+      today: raw.ingest?.today ?? {},
+      health: raw.ingest?.health ?? [],
+    },
     top_traders: raw.top_traders ?? [],
   }
 }

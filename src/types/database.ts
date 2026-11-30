@@ -1206,29 +1206,6 @@ export type Database = {
       }
       ticket_transcript: { Args: { p_ticket_id: string }; Returns: Json }
       topics: { Args: { p_language?: string }; Returns: Json }
-      trade_notify_set_enabled: {
-        Args: { p_enabled: boolean; p_reason: string }
-        Returns: Json
-      }
-      trade_relay_clear_aes: { Args: { p_reason: string }; Returns: Json }
-      trade_relay_command: {
-        Args: { p_action: string; p_reason: string }
-        Returns: Json
-      }
-      trade_relay_get: { Args: Record<PropertyKey, never>; Returns: Json }
-      trade_relay_set_aes: {
-        Args: { p_iv: string; p_key: string; p_mode: string; p_reason: string }
-        Returns: Json
-      }
-      trade_relay_update: {
-        Args: {
-          p_heartbeat_seconds: number
-          p_identity: string
-          p_iproxy_addr: string
-          p_reason: string
-        }
-        Returns: Json
-      }
       trade_share_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       trade_share_decide: {
         Args: { p_decision: string; p_profile: string; p_reason?: string }

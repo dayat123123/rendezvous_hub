@@ -1,4 +1,3 @@
-import { SHOW_TRADE_SHARE } from '@/lib/nav-config'
 import type { AgentStatus } from '@/features/presence/types'
 
 export const staffRoles = [
@@ -155,7 +154,7 @@ export const settingsGroups = {
     'survey',
   ],
   community: ['community'],
-  integration: ['integration', 'appIntegration', 'shareLinks', 'apiKeys', 'tradeRelay', 'push'],
+  integration: ['integration', 'appIntegration', 'shareLinks', 'apiKeys', 'push'],
   system: ['security', 'systemHealth', 'backup', 'alerts'],
 } as const
 export type SettingsGroup = keyof typeof settingsGroups
@@ -163,13 +162,9 @@ export type SettingsSection = (typeof settingsGroups)[SettingsGroup][number]
 
 export const settingsGroupOrder: readonly SettingsGroup[] = ['service', 'community', 'integration', 'system']
 
-const hiddenSettingsSections: readonly SettingsSection[] = SHOW_TRADE_SHARE ? [] : ['tradeRelay']
+export const groupSections = (group: SettingsGroup): readonly SettingsSection[] => settingsGroups[group]
 
-export const visibleSettingsSections = (group: SettingsGroup): readonly SettingsSection[] =>
-  settingsGroups[group].filter((section) => !hiddenSettingsSections.includes(section))
-
-export const settingsSections: readonly SettingsSection[] =
-  settingsGroupOrder.flatMap(visibleSettingsSections)
+export const settingsSections: readonly SettingsSection[] = settingsGroupOrder.flatMap(groupSections)
 
 export const isSettingsSection = (value: unknown): value is SettingsSection =>
   (settingsSections as readonly unknown[]).includes(value)

@@ -39,7 +39,6 @@ const catalog: Record<string, MapLane> = {
   notifier: 'workers',
   janitor: 'workers',
   'link-preview': 'workers',
-  'trade-relay': 'workers',
   pgbouncer: 'data',
   db: 'data',
   valkey: 'data',
@@ -52,7 +51,6 @@ const catalog: Record<string, MapLane> = {
   meta: 'ops',
   studio: 'ops',
   'dummy-olt': 'ops',
-  'dummy-iproxy': 'ops',
 }
 
 const order = Object.keys(catalog)

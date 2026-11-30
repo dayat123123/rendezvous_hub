@@ -2,8 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/lib/nav-config', () => ({ SHOW_SYSTEM_HEALTH_NAV: false, SHOW_TRADE_SHARE: true }))
-
 import { ApiError } from '@/lib/errors'
 import { monitorFixture } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
@@ -223,7 +221,7 @@ describe('AccountsSection', () => {
     vi.mocked(settingsApi.updateAccount).mockResolvedValue(nadia)
     vi.mocked(settingsApi.setTradePermissions).mockResolvedValue({
       ...nadia,
-      trade_permissions: ['trade_relay.operate', 'trade_share.review'],
+      trade_permissions: ['trade_share.review', 'trade_share.manage'],
     })
     renderWithProviders(<AccountsSection />, monitorFixture)
 
@@ -232,15 +230,15 @@ describe('AccountsSection', () => {
     )
     const form = await screen.findByRole('dialog', { name: 'Ubah akun Nadia' })
     const group = within(form).getByRole('group', { name: 'Izin Berbagi Trade' })
-    expect(within(group).getAllByRole('checkbox')).toHaveLength(3)
-    await user.click(within(group).getByRole('checkbox', { name: /Operasikan Relay Trade/ }))
+    expect(within(group).getAllByRole('checkbox')).toHaveLength(2)
+    await user.click(within(group).getByRole('checkbox', { name: /Kelola Berbagi Trade/ }))
     await user.click(within(group).getByRole('checkbox', { name: /Tinjau Berbagi Trade/ }))
     await user.click(within(form).getByRole('button', { name: 'Simpan' }))
 
     await waitFor(() =>
       expect(settingsApi.setTradePermissions).toHaveBeenCalledWith('nadia', [
         'trade_share.review',
-        'trade_relay.operate',
+        'trade_share.manage',
       ]),
     )
   })

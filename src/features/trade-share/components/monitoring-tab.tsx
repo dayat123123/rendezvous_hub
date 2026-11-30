@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { CircleCheckIcon, DownloadIcon, LoaderCircleIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,21 +7,24 @@ import { toast } from 'sonner'
 import { MetricStrip } from '@/components/metric-strip'
 import { ReasonDialog } from '@/components/reason-dialog'
 import { ErrorState, ListSkeleton } from '@/components/states'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/controls'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useAgent } from '@/features/auth/hooks'
-import { canManageTradeShare, canReviewTradeShare } from '@/features/presence/types'
+import { ago } from '@/features/app-integration/logic'
+import { canManageTradeShare, canReviewTradeShare, isSuperAdmin } from '@/features/presence/types'
 import { TextField, ToneBadge } from '@/features/system/components/system-ui'
 import { downloadText } from '@/lib/download'
 import { tradeErrorText } from '@/lib/error-text'
-import { formatNumber, stamp } from '@/lib/time'
+import { useNow } from '@/hooks/use-now'
+import { format, formatNumber, stamp } from '@/lib/time'
 
 import { useReviewFlag, useTradeDashboard, useTradeExport, useTradeFlags } from '../hooks'
 import { csvFileContent, defaultExportRange, exportRangeProblem, safeFileName } from '../logic'
 import {
   EXPORT_MAX_DAYS,
   flagKinds,
+  ingestMetrics,
   REASON_MAX,
   REASON_MIN,
   traderStatuses,
@@ -28,8 +32,8 @@ import {
   type FlagStatus,
   type TradeDashboard,
   type TradeFlag,
+  type TradeIngest,
 } from '../types'
-import { relayMetricLabel } from '../relay-labels'
 import { useStaffName } from '../use-staff-name'
 import { Panel, ProfileCell } from './shared'
 
@@ -85,47 +89,134 @@ function Overview({ data }: { data: TradeDashboard }) {
   )
 }
 
-function Health({ data }: { data: TradeDashboard }) {
+function When({ value, now }: { value: string | null; now: Date }) {
   const { t } = useTranslation()
-  const metrics = Object.entries(data.relay_today).sort(([a], [b]) => a.localeCompare(b))
+  if (!value) return <>{t('trade.monitoring.ingest.never')}</>
+  const relative = ago(value, now)
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <Panel title={t('trade.monitoring.relayHealth')}>
-        {data.relay_health.length === 0 ? (
-          <p className="flex items-center gap-1.5 text-row text-success">
-            <CircleCheckIcon className="size-4" aria-hidden="true" />
-            {t('trade.monitoring.relayHealthy')}
-          </p>
-        ) : (
-          <ul className="flex flex-col border-t">
-            {data.relay_health.map((item) => (
-              <li key={item.key} className="flex flex-col gap-1 border-b py-2">
-                <span className="flex flex-wrap items-center gap-2">
-                  <ToneBadge tone={item.severity === 'critical' ? 'late' : 'warn'}>
-                    {t(`trade.monitoring.severity.${item.severity}`)}
-                  </ToneBadge>
-                  <span className="text-row font-medium">{item.title}</span>
-                </span>
-                {item.detail ? <span className="text-xs text-muted-foreground">{item.detail}</span> : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-      <Panel title={t('trade.monitoring.relayToday')} description={t('trade.monitoring.relayTodayHint')}>
-        {metrics.length === 0 ? (
-          <p className="text-row text-muted-foreground">{t('trade.monitoring.noRelayToday')}</p>
-        ) : (
+    <time
+      dateTime={value}
+      title={t('trade.monitoring.ingest.exactTime', { time: format(value, 'd MMM yyyy, HH.mm.ss') })}
+    >
+      {t(`trade.monitoring.ingest.ago.${relative.unit}`, { count: relative.count })}
+    </time>
+  )
+}
+
+function IngestHealth({ items }: { items: TradeIngest['health'] }) {
+  const { t } = useTranslation()
+  if (items.length === 0) {
+    return (
+      <p className="flex items-center gap-1.5 text-row text-success">
+        <CircleCheckIcon className="size-4" aria-hidden="true" />
+        {t('trade.monitoring.ingest.healthy')}
+      </p>
+    )
+  }
+  return (
+    <ul aria-label={t('trade.monitoring.ingest.healthTitle')} className="flex flex-col border-t">
+      {items.map((item) => (
+        <li key={item.key} className="flex flex-col gap-1 border-b py-2">
+          <span className="flex flex-wrap items-center gap-2">
+            <ToneBadge tone={item.severity === 'critical' ? 'late' : 'warn'}>
+              {t(`trade.monitoring.severity.${item.severity}`)}
+            </ToneBadge>
+            <span className="text-row font-medium">{item.title}</span>
+          </span>
+          {item.detail ? <span className="text-xs">{item.detail}</span> : null}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Ingest({ ingest }: { ingest: TradeIngest }) {
+  const { t } = useTranslation()
+  const me = useAgent()
+  const now = useNow()
+  const known = ingestMetrics as readonly string[]
+  const extra = Object.keys(ingest.today)
+    .filter((metric) => !known.includes(metric))
+    .sort()
+  return (
+    <Panel
+      title={t('trade.monitoring.ingest.title')}
+      description={t('trade.monitoring.ingest.hint')}
+      titleId="trade-ingest-title"
+      className="lg:col-span-2"
+    >
+      {ingest.last_sync_at === null ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="text-row font-medium">{t('trade.monitoring.ingest.neverSynced')}</p>
+            <p className="text-row">{t('trade.monitoring.ingest.neverSyncedHint')}</p>
+          </div>
+          {isSuperAdmin(me) ? (
+            <Link
+              to="/settings"
+              search={{ section: 'apiKeys' }}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              {t('trade.monitoring.ingest.openApiKeys')}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
           <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-row">
-            {metrics.map(([metric, count]) => (
+            <dt className="text-muted-foreground">{t('trade.monitoring.ingest.accounts')}</dt>
+            <dd className="tabular text-right">
+              {formatNumber(ingest.accounts)}
+              {ingest.accounts_version > 0 ? (
+                <span className="ml-2 text-xs text-muted-foreground">
+                  {t('trade.monitoring.ingest.accountsVersion', {
+                    version: formatNumber(ingest.accounts_version),
+                  })}
+                </span>
+              ) : null}
+            </dd>
+            <dt className="text-muted-foreground">{t('trade.monitoring.ingest.lastSync')}</dt>
+            <dd className="text-right">
+              <When value={ingest.last_sync_at} now={now} />
+            </dd>
+            <dt className="text-muted-foreground">{t('trade.monitoring.ingest.lastBatch')}</dt>
+            <dd className="text-right">
+              <When value={ingest.last_batch_at} now={now} />
+            </dd>
+          </dl>
+          <IngestHealth items={ingest.health} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <div>
+            <h3 className="text-row font-medium">{t('trade.monitoring.ingest.today')}</h3>
+            <p className="text-xs text-muted-foreground">{t('trade.monitoring.ingest.todayHint')}</p>
+          </div>
+          <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-row">
+            {ingestMetrics.map((metric) => (
               <div key={metric} className="contents">
-                <dt className="text-muted-foreground">{relayMetricLabel(t, metric)}</dt>
-                <dd className="tabular text-right">{formatNumber(count)}</dd>
+                <dt className="text-muted-foreground">{t(`trade.monitoring.ingest.metrics.${metric}`)}</dt>
+                <dd className="tabular text-right">{formatNumber(ingest.today[metric] ?? 0)}</dd>
+              </div>
+            ))}
+            {extra.map((metric) => (
+              <div key={metric} className="contents">
+                <dt className="font-mono text-xs text-muted-foreground">{metric}</dt>
+                <dd className="tabular text-right">{formatNumber(ingest.today[metric] ?? 0)}</dd>
               </div>
             ))}
           </dl>
-        )}
-      </Panel>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+function Health({ data }: { data: TradeDashboard }) {
+  const { t } = useTranslation()
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      <Ingest ingest={data.ingest} />
       <Panel title={t('trade.monitoring.tradersByStatus')}>
         <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 text-row">
           {traderStatuses.map((status) => (

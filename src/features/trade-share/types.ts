@@ -1,4 +1,4 @@
-export const tradePermissions = ['trade_share.review', 'trade_share.manage', 'trade_relay.operate'] as const
+export const tradePermissions = ['trade_share.review', 'trade_share.manage'] as const
 export type TradePermission = (typeof tradePermissions)[number]
 
 export const tradeShareTabs = ['applications', 'traders', 'monitoring', 'lists', 'settings'] as const
@@ -154,6 +154,28 @@ export type HealthItem = {
   detail: string | null
 }
 
+export const ingestMetrics = [
+  'accepted',
+  'duplicate',
+  'ignored',
+  'not_shared',
+  'board_not_shared',
+  'stock_excluded',
+  'invalid',
+  'events',
+  'batches',
+] as const
+export type IngestMetric = (typeof ingestMetrics)[number]
+
+export type TradeIngest = {
+  accounts: number
+  accounts_version: number
+  last_sync_at: string | null
+  last_batch_at: string | null
+  today: Record<string, number>
+  health: HealthItem[]
+}
+
 export type TradeDashboard = {
   enabled: boolean
   pilot_only: boolean
@@ -164,8 +186,7 @@ export type TradeDashboard = {
   deliveries_today: { recipients: number; pushed: number; capped: number }
   pending_orders: number
   open_flags: number
-  relay_today: Record<string, number>
-  relay_health: HealthItem[]
+  ingest: TradeIngest
   top_traders: { profile: ProfileRef | null; subscribers: number }[]
 }
 

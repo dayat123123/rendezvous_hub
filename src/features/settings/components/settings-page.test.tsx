@@ -3,8 +3,6 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/lib/nav-config', () => ({ SHOW_SYSTEM_HEALTH_NAV: false, SHOW_TRADE_SHARE: true }))
-
 import { monitorFixture } from '@/test/fixtures'
 import { renderWithProviders } from '@/test/render'
 
@@ -25,10 +23,6 @@ vi.mock('../api', async (importOriginal) => {
 
 vi.mock('@/features/app-integration/components/app-integration-section', () => ({
   AppIntegrationSection: () => <p>app-integration-section</p>,
-}))
-
-vi.mock('@/features/trade-share/relay/components/relay-settings-section', () => ({
-  RelaySettingsSection: () => <p>relay-settings-section</p>,
 }))
 
 const router = vi.hoisted(() => {
@@ -84,7 +78,6 @@ describe('SettingsPage', () => {
       'Integrasi aplikasi',
       'Tautan berbagi',
       'API Integrasi',
-      'Relay Trade',
       'Push notification',
     ])
     expect(groupItems('Sistem')).toEqual(['Keamanan login', 'Kesehatan sistem', 'Backup', 'Alert'])
@@ -133,12 +126,12 @@ describe('SettingsPage', () => {
     expect(await screen.findByText('app-integration-section')).toBeVisible()
   })
 
-  it('opens Relay Trade from the address used by Sistem → Relay Trade', async () => {
+  it('falls back to Akun CS for the removed Relay Trade section', () => {
     router.search = { section: 'tradeRelay' }
     renderWithProviders(<SettingsPage />, ready)
 
-    expect(screen.getByRole('button', { name: 'Relay Trade' })).toHaveAttribute('aria-current', 'page')
-    expect(await screen.findByText('relay-settings-section')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Relay Trade' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Akun CS' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('falls back to Akun CS for an unknown section', () => {

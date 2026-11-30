@@ -51,7 +51,6 @@ export const system = {
       notifier: 'Push notifikasi',
       janitor: 'Pembersih file',
       'link-preview': 'Pratinjau tautan',
-      'trade-relay': 'Relay Berbagi Trade',
       pgbouncer: 'Pool koneksi',
       db: 'Database Postgres',
       valkey: 'Cache & rate limit',
@@ -64,7 +63,6 @@ export const system = {
       meta: 'Meta Studio',
       studio: 'Supabase Studio',
       'dummy-olt': 'OLT tiruan',
-      'dummy-iproxy': 'iProxy tiruan',
     },
     aboutTitle: 'Fungsinya',
     impactTitle: 'Bila bermasalah',
@@ -96,8 +94,6 @@ export const system = {
         'Pembersih file. Menghapus file yang sudah tidak dipakai, misalnya lampiran dari akun yang dihapus.',
       'link-preview':
         'Pembuat pratinjau tautan. Menampilkan judul dan gambar saat nasabah membagikan link, dengan pengamanan dari link berbahaya.',
-      'trade-relay':
-        'Relay Berbagi Trade. Mendengarkan order dan trade realtime dari OLT. Saat ini sengaja dimatikan karena fitur dijeda.',
       pgbouncer:
         'Pengatur antrean koneksi database. Membagi koneksi supaya database tidak kewalahan saat ramai.',
       db: 'Database. Menyimpan semua data (akun, chat, tiket, postingan) beserta aturan bisnisnya. Bagian paling penting di sistem.',
@@ -119,7 +115,6 @@ export const system = {
       studio:
         'Supabase Studio, dashboard database untuk tim teknis. Di server produksi sebaiknya dimatikan kecuali sedang dipakai.',
       'dummy-olt': 'Server OLT tiruan untuk pengembangan dan uji login. Tidak dipakai di produksi.',
-      'dummy-iproxy': 'Simulator iProxy OLT untuk uji Berbagi Trade. Dijeda bersama fiturnya.',
     },
     impact: {
       traefik: 'Aplikasi dan Hub tidak bisa dibuka sama sekali.',
@@ -142,7 +137,6 @@ export const system = {
         'Push ke HP tertunda. Notifikasi tetap ada di kotak notifikasi aplikasi dan dikirim setelah layanan menyala.',
       janitor: 'Tidak terasa langsung; file sisa menumpuk sampai layanan menyala lagi.',
       'link-preview': 'Tautan tampil tanpa pratinjau.',
-      'trade-relay': 'Tidak ada dampak selama Berbagi Trade dijeda.',
       pgbouncer: 'Layanan tidak bisa menghubungi database; sebagian besar fitur gagal.',
       db: 'Seluruh sistem berhenti. Data tetap aman di disk dan di backup.',
       valkey: 'Login tetap berjalan dengan pembatas sementara di masing-masing layanan.',
@@ -155,7 +149,6 @@ export const system = {
       meta: 'Studio tidak bisa dipakai. Tidak berdampak ke nasabah atau staf.',
       studio: 'Tidak berdampak ke nasabah atau staf.',
       'dummy-olt': 'Hanya berdampak ke uji di lingkungan development.',
-      'dummy-iproxy': 'Tidak ada dampak.',
     },
     status: {
       healthy: 'Sehat',

@@ -5,6 +5,7 @@ import {
   dailySeries,
   deliveryRatio,
   errorRows,
+  otherStatuses,
   groupByTag,
   inlineCode,
   isJsonType,
@@ -377,10 +378,16 @@ describe('description text', () => {
 
 describe('errorRows', () => {
   it('orders error statuses numerically', () => {
-    expect(errorRows({ '503': ['busy'], '400': ['invalid_json', 'invalid_batch'], '41': ['x'] })).toEqual([
-      { status: '41', codes: ['x'] },
+    expect(errorRows({ '503': ['busy'], '400': ['invalid_json', 'invalid_batch'], '404': ['x'] })).toEqual([
       { status: '400', codes: ['invalid_json', 'invalid_batch'] },
+      { status: '404', codes: ['x'] },
       { status: '503', codes: ['busy'] },
     ])
+  })
+
+  it('keeps non-error statuses such as 304 out of the error table', () => {
+    const errors = { '401': ['missing_key'], '304': [], '202': [] }
+    expect(errorRows(errors)).toEqual([{ status: '401', codes: ['missing_key'] }])
+    expect(otherStatuses(errors)).toEqual(['202', '304'])
   })
 })

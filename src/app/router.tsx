@@ -25,7 +25,6 @@ import {
   canManageFeatures,
   canOpenCommunity,
   canOpenTradeShare,
-  canOperateRelay,
   canViewTickets,
   hasCommunityAccess,
   hasNasabah,
@@ -78,7 +77,6 @@ const homeRoute = createRoute({
     if (canManageFeatures(context.agent)) throw redirect({ to: '/features' })
     if (canManageContent(context.agent)) throw redirect({ to: '/content' })
     if (canOpenTradeShare(context.agent)) throw redirect({ to: '/compliance/trade-share' })
-    if (canOperateRelay(context.agent)) throw redirect({ to: '/system' })
   },
   loader: () => loadStrings('labels', 'replies', 'help'),
   component: Home,
@@ -130,7 +128,6 @@ const settingsRoute = createRoute({
       'platform',
       'labels',
       'help',
-      'trade',
       'system',
     ),
     'SettingsPage',
@@ -315,26 +312,20 @@ const complianceTradeShareRoute = createRoute({
 const systemRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/system',
-  beforeLoad: ({ context, search }) => {
-    if (isSuperAdmin(context.agent)) {
-      throw redirect({
-        to: '/settings',
-        search: {
-          section: 'systemHealth',
-          ...(search.tab && healthTabs.includes(search.tab) ? { tab: search.tab } : {}),
-        },
-      })
-    }
-    if (!canOperateRelay(context.agent)) throw redirect({ to: '/' })
-  },
   validateSearch: (search: Record<string, unknown>): { tab?: SystemTab } => {
     const tab = text(search.tab)
     return systemTabs.includes(tab as SystemTab) ? { tab: tab as SystemTab } : {}
   },
-  component: lazyRouteComponent(
-    withStrings(() => import('@/features/system/components/system-page'), 'trade', 'system'),
-    'SystemPage',
-  ),
+  beforeLoad: ({ context, search }) => {
+    if (!isSuperAdmin(context.agent)) throw redirect({ to: '/' })
+    throw redirect({
+      to: '/settings',
+      search: {
+        section: 'systemHealth',
+        ...(search.tab && healthTabs.includes(search.tab) ? { tab: search.tab } : {}),
+      },
+    })
+  },
 })
 
 const nasabahRoute = createRoute({

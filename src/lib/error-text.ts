@@ -335,14 +335,6 @@ const tradeCodes = [
   'invalid_stock',
   'invalid_range',
   'invalid_setting',
-  'invalid_action',
-  'invalid_iproxy_addr',
-  'invalid_identity',
-  'invalid_heartbeat',
-  'invalid_aes_mode',
-  'invalid_aes_key',
-  'invalid_aes_iv',
-  'aes_not_configured',
   'reason_required',
   'reason_too_long',
   'trader_not_found',
@@ -356,7 +348,6 @@ const tradeCodes = [
   'not_sharing',
   'no_active_accounts',
   'four_eyes_same_agent',
-  'command_rate_limited',
   'invalid_query',
 ] as const
 

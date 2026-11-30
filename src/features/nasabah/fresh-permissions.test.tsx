@@ -42,13 +42,13 @@ describe('useFreshPermissions', () => {
   it('picks up Berbagi Trade permissions granted after sign-in', async () => {
     vi.mocked(presenceApi.me).mockResolvedValue({
       ...agentFixture,
-      trade_permissions: ['trade_relay.operate'],
+      trade_permissions: ['trade_share.review'],
     })
     renderWithProviders(<Probe />, agentFixture)
 
     await waitFor(() => {
       const phase = useAuth.getState().phase
-      expect(phase.kind === 'ready' && phase.agent.trade_permissions).toEqual(['trade_relay.operate'])
+      expect(phase.kind === 'ready' && phase.agent.trade_permissions).toEqual(['trade_share.review'])
     })
   })
 })

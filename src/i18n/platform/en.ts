@@ -35,6 +35,7 @@ export const platform: Translated<typeof source> = {
       health_read: 'Read system health',
       research: 'Send research',
       market_data: 'Send daily prices',
+      order_events: 'Order activity',
     },
     scopeHints: {
       notify:
@@ -48,6 +49,8 @@ export const platform: Translated<typeof source> = {
         'The system sends research input, currently listed companies’ financial report files (XBRL instance.zip from IDX). The summaries become official posts awaiting approval in Community → Research.',
       market_data:
         'OLT sends the daily closing prices (OHLC) of every stock each trading day after the market closes. Used to evaluate Idea tracking in Community.',
+      order_events:
+        'Send order activity and trades of trader customers for Trade Sharing, fetch the trader list.',
     },
     status: { active: 'Active', disabled: 'Disabled', revoked: 'Revoked' },
     anyIp: 'Any IP',
@@ -235,6 +238,8 @@ export const platform: Translated<typeof source> = {
       errors: 'Error codes',
       status: 'HTTP status',
       codes: 'Codes',
+      otherStatuses: 'Other responses',
+      notModified: 'Not modified. No body; keep using the data from the previous response.',
     },
     stats: {
       title: 'Notification & bot statistics',

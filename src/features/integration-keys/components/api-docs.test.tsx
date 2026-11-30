@@ -72,6 +72,27 @@ describe('ApiDocs', () => {
     expect(copied).toContain(`-d '{"prices":[`)
   })
 
+  it('shows the order activity endpoints and a 304 answer as not modified instead of an error', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ApiDocs />)
+
+    const group = screen.getByRole('region', { name: 'Aktivitas order' })
+    await user.click(
+      within(group).getByRole('button', { name: (name) => name.includes('Daftar rekening trader') }),
+    )
+    expect(
+      within(group).getByText('GET https://api.olt.test/integration/v1/orders/accounts'),
+    ).toBeInTheDocument()
+    expect(within(group).getAllByText('Aktivitas order', { selector: 'dd' })).not.toHaveLength(0)
+    expect(within(group).getAllByText('(order_events)', { selector: 'code' })).not.toHaveLength(0)
+    expect(within(group).getByText('Jawaban lain')).toBeInTheDocument()
+    expect(within(group).getByText(/^Tidak berubah\./)).toBeInTheDocument()
+    expect(within(group).queryByRole('cell', { name: '304' })).not.toBeInTheDocument()
+    expect(within(group).getAllByRole('cell', { name: 'scope_forbidden, ip_not_allowed' })).not.toHaveLength(
+      0,
+    )
+  })
+
   it('describes binary bodies and renders backtick code in descriptions', async () => {
     const user = userEvent.setup()
     renderWithProviders(<ApiDocs />)

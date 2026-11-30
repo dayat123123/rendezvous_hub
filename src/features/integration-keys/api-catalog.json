@@ -1,5 +1,5 @@
 {
-  "version": "2026.11.29",
+  "version": "2026.11.30",
   "operations": [
     {
       "id": "notifyMessages",
@@ -51,7 +51,8 @@
       "errors": {
         "400": [
           "invalid_json",
-          "invalid_batch"
+          "invalid_batch",
+          "invalid_encoding"
         ],
         "401": [
           "missing_key",
@@ -111,7 +112,8 @@
       "errors": {
         "400": [
           "invalid_json",
-          "invalid_batch"
+          "invalid_batch",
+          "invalid_encoding"
         ],
         "401": [
           "missing_key",
@@ -177,7 +179,8 @@
       "errors": {
         "400": [
           "invalid_json",
-          "invalid_batch"
+          "invalid_batch",
+          "invalid_encoding"
         ],
         "401": [
           "missing_key",
@@ -200,6 +203,128 @@
         ]
       },
       "guide": "docs/integration/harga-pasar.md"
+    },
+    {
+      "id": "orderEvents",
+      "method": "POST",
+      "path": "/integration/v1/orders/events",
+      "tag": "Aktivitas order",
+      "scope": "order_events",
+      "summary": "Kirim event order dan trade trader",
+      "description": "Dikirim backend OLT setiap kali status order berubah (order baru, amend, withdraw, ditolak, match) dan setiap kejadian match, hanya untuk `cust_id` yang ada di daftar `GET /orders/accounts`. Kumpulkan per batch (mis. tiap 1 detik atau sampai 500 event) dan boleh dikompres dengan `Content-Encoding: gzip`. Urutan event boleh acak dan kirim ulang aman: server menyusun status order sendiri, mengabaikan event lama, dan tidak menghitung trade yang sama dua kali. Event yang tidak valid dilaporkan per indeks tanpa menggagalkan event lain.",
+      "request_type": "application/json",
+      "request_example": {
+        "events": [
+          {
+            "type": "order",
+            "cust_id": "A1234",
+            "order_id": "20261130-000123",
+            "order_date": "2026-11-30",
+            "stock": "BBCA",
+            "side": "buy",
+            "board": "RG",
+            "status": "open",
+            "price": 9150,
+            "order_shares": 2500,
+            "remain_shares": 1500,
+            "traded_shares": 1000
+          },
+          {
+            "type": "trade",
+            "cust_id": "A1234",
+            "order_id": "20261130-000123",
+            "trade_id": "884120",
+            "stock": "BBCA",
+            "side": "buy",
+            "board": "RG",
+            "price": 9150,
+            "shares": 1000,
+            "traded_at": "2026-11-30T09:15:02+07:00"
+          }
+        ]
+      },
+      "response_example": {
+        "received": 2,
+        "accepted": 2,
+        "duplicate": 0,
+        "ignored": 0,
+        "dropped": 0,
+        "invalid": 0,
+        "errors": []
+      },
+      "errors": {
+        "400": [
+          "invalid_json",
+          "invalid_batch",
+          "invalid_encoding"
+        ],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "413": [
+          "body_too_large"
+        ],
+        "415": [
+          "unsupported_encoding"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "unavailable",
+          "busy"
+        ]
+      },
+      "guide": "docs/integration/aktivitas-order.md"
+    },
+    {
+      "id": "orderAccounts",
+      "method": "GET",
+      "path": "/integration/v1/orders/accounts",
+      "tag": "Aktivitas order",
+      "scope": "order_events",
+      "summary": "Daftar rekening trader yang order-nya perlu dikirim",
+      "description": "Panggil di latar sekitar sekali per menit dan simpan hasilnya di memori. Kirim `If-None-Match` berisi `ETag` dari jawaban sebelumnya; bila daftar belum berubah, server menjawab `304` tanpa body. Bila panggilan gagal, tetap pakai daftar terakhir. Panggilan ini juga menjadi tanda bahwa pengirim OLT masih aktif (alert `trade_ingest:no_sync` di jam bursa bila berhenti lebih dari 10 menit).",
+      "request_type": null,
+      "request_example": null,
+      "response_example": {
+        "version": 42,
+        "changed": true,
+        "enabled": true,
+        "boards": [
+          "RG"
+        ],
+        "accounts": [
+          "A1234",
+          "B5678"
+        ]
+      },
+      "errors": {
+        "304": [],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "unavailable",
+          "busy"
+        ]
+      },
+      "guide": "docs/integration/aktivitas-order.md"
     },
     {
       "id": "systemHealth",

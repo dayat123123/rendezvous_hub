@@ -148,17 +148,11 @@ export const en: Translation = {
       review: 'Review Trade Sharing',
       manage: 'Manage Trade Sharing',
     },
-    trade_relay: {
-      operate: 'Operate the Trade Relay',
-    },
   },
   tradePermissionHints: {
     trade_share: {
       review: 'Approve or reject trader applications, suspend, revoke, reinstate, and review flags.',
       manage: 'Settings and the kill switch, excluded accounts and stocks, pilot invites, and CSV export.',
-    },
-    trade_relay: {
-      operate: 'See the relay status and run Reconnect or Restart. Suited to on-call IT staff.',
     },
   },
   nav: {
@@ -197,7 +191,6 @@ export const en: Translation = {
     systemCritical: '{{count}} critical alerts not handled',
     systemWarning: '{{count}} warnings not handled',
     tradeShare: 'Trade Sharing',
-    tradeRelay: 'Trade Relay',
   },
   tickets: {
     filter: 'Filter',
@@ -576,7 +569,7 @@ export const en: Translation = {
       'Opens the Community menu; the tabs shown follow the permissions ticked. Can be given to any role. An account without any other role becomes community staff automatically.',
     tradeAccess: 'Trade Sharing permissions',
     tradeHint:
-      'Compliance → Trade Sharing and System → Trade Relay. Super Admins always hold all of these. Can be granted to any role.',
+      'Compliance → Trade Sharing. Super Admins always hold all of these. Can be granted to any role.',
     nasabahAccess: 'Customer account access',
     nasabahHint: 'Customer Accounts menu (data from the Customer API). Empty means the menu is hidden.',
     rolesHint: 'Tick everything that applies; the account menus combine every role and permission.',
@@ -857,7 +850,6 @@ export const en: Translation = {
       'Super Admins are alerted when a ticket is unclaimed for more than {{unclaimed}} minutes, or {{p1}} minutes for P1 tickets.',
     integration: 'Customer API integration',
     apiKeys: 'Integration API',
-    tradeRelay: 'Trade Relay',
     appIntegration: 'App integration',
     shareLinks: 'Share links',
     share: {
@@ -2902,7 +2894,6 @@ export const en: Translation = {
       healer: 'Auto restart',
       backup: 'Backup',
       alerts: 'Alerts',
-      relay: 'Trade Relay',
     },
     lastChanged: 'Last changed {{time}} by {{name}}',
     severity: { warning: 'Warning', critical: 'Critical' },

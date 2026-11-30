@@ -10,7 +10,6 @@ import {
   MessagesSquareIcon,
   PaperclipIcon,
   PlugZapIcon,
-  RadioTowerIcon,
   ShieldCheckIcon,
   SirenIcon,
   SlidersHorizontalIcon,
@@ -29,12 +28,7 @@ import { useAgent } from '@/features/auth/hooks'
 import { PushInactiveBadge } from '@/features/push/components/push-state'
 import { cn } from '@/lib/utils'
 
-import {
-  isSettingsSection,
-  settingsGroupOrder,
-  type SettingsSection,
-  visibleSettingsSections,
-} from '../types'
+import { groupSections, isSettingsSection, settingsGroupOrder, type SettingsSection } from '../types'
 import { IntegrationBadge } from './integration-badge'
 
 const icons: Record<SettingsSection, React.ComponentType<{ className?: string }>> = {
@@ -52,7 +46,6 @@ const icons: Record<SettingsSection, React.ComponentType<{ className?: string }>
   appIntegration: SmartphoneIcon,
   shareLinks: Link2Icon,
   apiKeys: KeyRoundIcon,
-  tradeRelay: RadioTowerIcon,
   push: BellRingIcon,
   security: ShieldCheckIcon,
   systemHealth: ActivityIcon,
@@ -87,10 +80,6 @@ const content: Record<SettingsSection, LazyExoticComponent<ComponentType>> = {
   apiKeys: section(
     () => import('@/features/integration-keys/components/keys-section'),
     'IntegrationKeysSection',
-  ),
-  tradeRelay: section(
-    () => import('@/features/trade-share/relay/components/relay-settings-section'),
-    'RelaySettingsSection',
   ),
   security: section(() => import('./security-section'), 'SecuritySection'),
   systemHealth: section(() => import('./system-health-section'), 'SystemHealthSection'),
@@ -133,7 +122,7 @@ export function SettingsPage() {
             >
               {t(`settings.groups.${group}`)}
             </h2>
-            {visibleSettingsSections(group).map((id) => {
+            {groupSections(group).map((id) => {
               const Icon = icons[id]
               return (
                 <button
