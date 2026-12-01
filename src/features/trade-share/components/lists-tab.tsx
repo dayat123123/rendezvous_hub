@@ -73,6 +73,20 @@ function RemoveDialog({
   )
 }
 
+function SubmitColumn({ pending, label }: { pending: boolean; label: string }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span aria-hidden="true" className="hidden text-row leading-none select-none sm:block">
+        &nbsp;
+      </span>
+      <Button type="submit" disabled={pending}>
+        {pending ? <LoaderCircleIcon className="animate-spin" /> : <PlusIcon />}
+        {label}
+      </Button>
+    </div>
+  )
+}
+
 function ExcludedAccounts({ manage }: { manage: boolean }) {
   const staff = useStaffName()
   const { t } = useTranslation()
@@ -127,10 +141,7 @@ function ExcludedAccounts({ manage }: { manage: boolean }) {
             error={reasonProblem ? t('trade.reasonHint') : undefined}
             onChange={setReason}
           />
-          <Button type="submit" className="sm:mt-6" disabled={exclude.isPending}>
-            {exclude.isPending ? <LoaderCircleIcon className="animate-spin" /> : <PlusIcon />}
-            {t('trade.lists.exclude')}
-          </Button>
+          <SubmitColumn pending={exclude.isPending} label={t('trade.lists.exclude')} />
         </form>
       ) : null}
       <QueryContent query={accounts}>
@@ -268,10 +279,7 @@ function ExcludedStocks({ manage }: { manage: boolean }) {
             hint={t('trade.lists.untilHint')}
             onChange={setUntil}
           />
-          <Button type="submit" className="sm:mt-6" disabled={exclude.isPending}>
-            {exclude.isPending ? <LoaderCircleIcon className="animate-spin" /> : <PlusIcon />}
-            {t('trade.lists.exclude')}
-          </Button>
+          <SubmitColumn pending={exclude.isPending} label={t('trade.lists.exclude')} />
         </form>
       ) : null}
       <QueryContent query={stocks}>
