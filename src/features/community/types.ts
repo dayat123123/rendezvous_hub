@@ -15,6 +15,7 @@ export const communityTabs = [
   'moderation',
   'rooms',
   'ideas',
+  'priceAlerts',
   'instruments',
   'accounts',
   'research',
@@ -26,7 +27,7 @@ export type CommunityTab = (typeof communityTabs)[number]
 
 export const communityTabGroups = {
   content: ['stream', 'research', 'notifications', 'accounts'],
-  safety: ['moderation', 'rooms', 'ideas'],
+  safety: ['moderation', 'rooms', 'ideas', 'priceAlerts'],
   app: ['instruments', 'features', 'filters'],
   insight: ['analytics'],
 } as const satisfies Record<string, readonly CommunityTab[]>

@@ -1,5 +1,5 @@
 {
-  "version": "2026.11.30",
+  "version": "2026.12.01",
   "operations": [
     {
       "id": "notifyMessages",
@@ -175,6 +175,68 @@
           "2026-11-27"
         ],
         "gaps": 0
+      },
+      "errors": {
+        "400": [
+          "invalid_json",
+          "invalid_batch",
+          "invalid_encoding"
+        ],
+        "401": [
+          "missing_key",
+          "invalid_key"
+        ],
+        "403": [
+          "scope_forbidden",
+          "ip_not_allowed"
+        ],
+        "413": [
+          "body_too_large"
+        ],
+        "429": [
+          "rate_limited",
+          "too_many_auth_failures"
+        ],
+        "503": [
+          "unavailable",
+          "busy"
+        ]
+      },
+      "guide": "docs/integration/harga-pasar.md"
+    },
+    {
+      "id": "marketQuotes",
+      "method": "POST",
+      "path": "/integration/v1/market/quotes",
+      "tag": "Harga intraday",
+      "scope": "market_data",
+      "summary": "Kirim cuplikan harga intraday untuk alert harga",
+      "description": "Dikirim setiap 30 detik selama jam bursa, hanya saham yang berubah sejak kiriman sebelumnya. Kiriman pertama setelah pembukaan berisi semua saham. Tetap kirim batch kosong (`quotes: []`) bila tidak ada yang berubah supaya server tahu pengirim masih hidup. `high` dan `low` adalah tertinggi/terendah hari itu, sehingga harga yang sempat tersentuh di antara dua kiriman tetap terdeteksi. Kiriman dengan `as_of` yang sama atau lebih lama dari data tersimpan diabaikan, jadi kirim ulang aman. Maks. 1.000 baris per request.",
+      "request_type": "application/json",
+      "request_example": {
+        "as_of": "2026-12-01T09:15:30+07:00",
+        "quotes": [
+          {
+            "code": "BBCA",
+            "last": 9175,
+            "high": 9200,
+            "low": 9100,
+            "prev_close": 9150,
+            "volume": 12345600
+          },
+          {
+            "code": "ABCD",
+            "suspended": true
+          }
+        ]
+      },
+      "response_example": {
+        "received": 2,
+        "accepted": 2,
+        "ignored": 0,
+        "rejected": 0,
+        "errors": [],
+        "triggered": 3
       },
       "errors": {
         "400": [

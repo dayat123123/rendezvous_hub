@@ -2,6 +2,7 @@ import type { Translated } from '../id'
 import { moderationCard } from './card-en'
 import { moderationIdeas } from './ideas-en'
 import { moderationPostFiles } from './post-files-en'
+import { moderationPriceAlerts } from './price-alerts-en'
 import { moderationResearch } from './research-en'
 import type { moderation as source } from './id'
 
@@ -9,6 +10,7 @@ export const moderation: Translated<typeof source> = {
   card: moderationCard,
   ideas: moderationIdeas,
   postFiles: moderationPostFiles,
+  priceAlerts: moderationPriceAlerts,
   research: moderationResearch,
   segments: {
     label: 'Audience segment',

@@ -45,7 +45,7 @@ export const platform = {
       research:
         'Sistem mengirim bahan riset, saat ini file laporan keuangan emiten (instance.zip XBRL dari IDX). Ringkasannya menjadi postingan resmi yang menunggu persetujuan di Komunitas → Riset.',
       market_data:
-        'OLT mengirim harga penutupan harian (OHLC) semua saham setiap hari bursa setelah pasar tutup. Dipakai untuk menilai Jejak ide di Komunitas.',
+        'OLT mengirim harga penutupan harian (OHLC) semua saham setiap hari bursa setelah pasar tutup, dipakai untuk menilai Jejak ide di Komunitas. Selama jam bursa, OLT juga mengirim harga intraday untuk Alert harga.',
       order_events:
         'Kirim aktivitas order dan trade nasabah trader untuk Berbagi Trade, ambil daftar trader.',
     },
@@ -74,7 +74,7 @@ export const platform = {
         'Alamat endpoint, batas, dan contoh request untuk key dengan izin Kirim riset. File yang diterima, hasil urai, dan postingannya dipantau di Komunitas → Riset.',
       market: 'Harga harian',
       marketHint:
-        'Alamat endpoint, aturan, dan contoh request untuk key dengan izin Kirim harga harian. Status data harga dan ide dipantau di Komunitas → Jejak ide.',
+        'Alamat endpoint, aturan, dan contoh request untuk key dengan izin Kirim harga harian. Status data harga dan ide dipantau di Komunitas → Jejak ide. Key yang sama juga mengirim harga intraday ke POST /integration/v1/market/quotes untuk Alert harga, setiap 30 detik berisi saham yang harganya berubah saja; statusnya dipantau di Komunitas → Alert harga.',
       docs: 'Dokumentasi API',
       docsHint:
         'Rujukan semua endpoint integrasi untuk tim yang membangun sistem pengirim: alamat, izin, body request, contoh curl, jawaban, dan kode galat.',

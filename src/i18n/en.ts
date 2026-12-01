@@ -2217,6 +2217,7 @@ export const en: Translation = {
       moderation: 'Moderation',
       rooms: 'Stock rooms',
       ideas: 'Idea tracking',
+      priceAlerts: 'Price alerts',
       instruments: 'Indices',
       accounts: 'Official accounts',
       features: 'Features & versions',

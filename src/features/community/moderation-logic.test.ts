@@ -39,6 +39,7 @@ describe('permission-gated community tabs and queues', () => {
       'moderation',
       'rooms',
       'ideas',
+      'priceAlerts',
       'instruments',
       'research',
     ])

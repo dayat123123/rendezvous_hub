@@ -48,7 +48,7 @@ export const platform: Translated<typeof source> = {
       research:
         'The system sends research input, currently listed companies’ financial report files (XBRL instance.zip from IDX). The summaries become official posts awaiting approval in Community → Research.',
       market_data:
-        'OLT sends the daily closing prices (OHLC) of every stock each trading day after the market closes. Used to evaluate Idea tracking in Community.',
+        'OLT sends the daily closing prices (OHLC) of every stock each trading day after the market closes, used to evaluate Idea tracking in Community. During market hours, OLT also sends intraday prices for Price alerts.',
       order_events:
         'Send order activity and trades of trader customers for Trade Sharing, fetch the trader list.',
     },
@@ -77,7 +77,7 @@ export const platform: Translated<typeof source> = {
         'Endpoints, limits, and request examples for keys with Send research. Received files, parse results, and their posts are tracked in Community → Research.',
       market: 'Daily prices',
       marketHint:
-        'Endpoint, rules, and request examples for keys with Send daily prices. Price data status and ideas are tracked in Community → Idea tracking.',
+        'Endpoint, rules, and request examples for keys with Send daily prices. Price data status and ideas are tracked in Community → Idea tracking. The same key also sends intraday prices to POST /integration/v1/market/quotes for Price alerts, every 30 seconds with only the stocks whose price changed; their status is tracked in Community → Price alerts.',
       docs: 'API documentation',
       docsHint:
         'Reference for every integration endpoint for the team building the sending system: address, scope, request body, curl example, response, and error codes.',

@@ -47,6 +47,12 @@ const IdeasTab = lazy(() =>
   import('@/features/ideas/components/ideas-tab').then((module) => ({ default: module.IdeasTab })),
 )
 
+const PriceAlertsTab = lazy(() =>
+  import('@/features/price-alerts/components/price-alerts-tab').then((module) => ({
+    default: module.PriceAlertsTab,
+  })),
+)
+
 const AnalyticsTab = lazy(
   withStrings(
     () =>
@@ -170,6 +176,11 @@ export function CommunityPage() {
           {tab === 'ideas' ? (
             <Suspense fallback={<EmptyState title={t('app.loading')} />}>
               <IdeasTab />
+            </Suspense>
+          ) : null}
+          {tab === 'priceAlerts' ? (
+            <Suspense fallback={<EmptyState title={t('app.loading')} />}>
+              <PriceAlertsTab />
             </Suspense>
           ) : null}
           {tab === 'instruments' ? (
