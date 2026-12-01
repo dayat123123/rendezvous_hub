@@ -169,6 +169,7 @@ export type Database = {
       }
       admin_save_app_identity: { Args: { p_identity: Json }; Returns: Json }
       admin_save_ideas_config: { Args: { p_config: Json }; Returns: Json }
+      admin_save_price_alerts_config: { Args: { p_config: Json }; Returns: Json }
       admin_save_share_links: { Args: { p_config: Json }; Returns: Json }
       admin_save_ticket_label: {
         Args: {
@@ -1012,6 +1013,7 @@ export type Database = {
         }
         Returns: Json
       }
+      price_alerts_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       push_find_users: { Args: { p_query: string }; Returns: Json }
       push_remove_credentials: {
         Args: Record<PropertyKey, never>

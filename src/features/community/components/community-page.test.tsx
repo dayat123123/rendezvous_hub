@@ -56,6 +56,13 @@ vi.mock('@/features/ideas/api', () => ({
   },
 }))
 
+vi.mock('@/features/price-alerts/api', () => ({
+  priceAlertsApi: {
+    overview: vi.fn(() => new Promise(() => undefined)),
+    saveConfig: vi.fn(),
+  },
+}))
+
 vi.mock('../instruments/api', () => ({
   instrumentsApi: { list: vi.fn(), check: vi.fn(), save: vi.fn(), reorder: vi.fn(), remove: vi.fn() },
 }))
@@ -172,7 +179,7 @@ describe('CommunityPage', () => {
     route.search = { tab: 'analytics' }
     renderWithProviders(<CommunityPage />, monitorFixture)
 
-    expect(tabNames()).toEqual(['Jejak ide', 'Fitur & versi', 'Tab Stream', 'Analitik'])
+    expect(tabNames()).toEqual(['Jejak ide', 'Alert harga', 'Fitur & versi', 'Tab Stream', 'Analitik'])
     expect(screen.getByRole('tab', { name: 'Analitik' })).toHaveAttribute('aria-selected', 'true')
     expect(await screen.findByRole('radio', { name: '30 hari' }, { timeout: 5_000 })).toBeVisible()
     expect(screen.queryByText('Laporan terbuka')).not.toBeInTheDocument()
@@ -192,6 +199,7 @@ describe('CommunityPage', () => {
       'Notifikasi',
       'Akun resmi',
       'Jejak ide',
+      'Alert harga',
       'Fitur & versi',
       'Tab Stream',
       'Analitik',
@@ -209,7 +217,7 @@ describe('CommunityPage', () => {
       community_permissions: ['community.moderate'],
     })
 
-    expect(tabNames()).toEqual(['Riset', 'Moderasi', 'Room saham', 'Jejak ide', 'Indeks'])
+    expect(tabNames()).toEqual(['Riset', 'Moderasi', 'Room saham', 'Jejak ide', 'Alert harga', 'Indeks'])
     expect(screen.getByRole('tab', { name: 'Indeks' })).toHaveAttribute('aria-selected', 'true')
     expect(await screen.findByText('Belum ada indeks.')).toBeVisible()
     view.unmount()
@@ -235,6 +243,23 @@ describe('CommunityPage', () => {
 
     renderWithProviders(<CommunityPage />, writer)
     expect(tabNames()).not.toContain('Jejak ide')
+    expect(screen.getByRole('tab', { name: 'Postingan resmi' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('shows Alert harga next to Jejak ide to moderators, not to writers', async () => {
+    route.search = { tab: 'priceAlerts' }
+    const view = renderWithProviders(<CommunityPage />, {
+      ...agentFixture,
+      roles: ['community'],
+      community_permissions: ['community.moderate'],
+    })
+
+    expect(screen.getByRole('tab', { name: 'Alert harga' })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('heading', { name: 'Alert harga' })).toBeVisible()
+    view.unmount()
+
+    renderWithProviders(<CommunityPage />, writer)
+    expect(tabNames()).not.toContain('Alert harga')
     expect(screen.getByRole('tab', { name: 'Postingan resmi' })).toHaveAttribute('aria-selected', 'true')
   })
 

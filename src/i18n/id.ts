@@ -2217,6 +2217,7 @@ export const id = {
       moderation: 'Moderasi',
       rooms: 'Room saham',
       ideas: 'Jejak ide',
+      priceAlerts: 'Alert harga',
       instruments: 'Indeks',
       accounts: 'Akun resmi',
       features: 'Fitur & versi',

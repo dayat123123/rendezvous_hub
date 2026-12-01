@@ -1,12 +1,14 @@
 import { moderationCard } from './card-id'
 import { moderationIdeas } from './ideas-id'
 import { moderationPostFiles } from './post-files-id'
+import { moderationPriceAlerts } from './price-alerts-id'
 import { moderationResearch } from './research-id'
 
 export const moderation = {
   card: moderationCard,
   ideas: moderationIdeas,
   postFiles: moderationPostFiles,
+  priceAlerts: moderationPriceAlerts,
   research: moderationResearch,
   segments: {
     label: 'Segmen penerima',
