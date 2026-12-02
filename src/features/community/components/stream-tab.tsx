@@ -6,6 +6,8 @@ import { EmptyState, ErrorState, ListSkeleton } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/controls'
 import { useAgent } from '@/features/auth/hooks'
+import { EnglishBadge } from '@/features/bilingual/components'
+import { hasEnglish } from '@/features/bilingual/logic'
 import { stamp } from '@/lib/time'
 
 import { findCard, isImageAttachment } from '../card-logic'
@@ -48,6 +50,7 @@ function PostRow({ post, onOpen }: { post: CommunityPost; onOpen: () => void }) 
               aria-label={t('community.pinned')}
             />
           ) : null}
+          {post.kind === 'announcement' && hasEnglish(post.translations) ? <EnglishBadge /> : null}
           {card ? (
             <span className="flex min-w-0 flex-col gap-0.5 text-row">
               <span className="flex flex-wrap items-center gap-1.5">

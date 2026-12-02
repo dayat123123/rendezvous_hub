@@ -1,3 +1,5 @@
+import { englishOf } from '@/features/bilingual/logic'
+import type { EnglishRules } from '@/features/bilingual/types'
 import type { WaitTone } from '@/lib/sla'
 import { format } from '@/lib/time'
 
@@ -10,6 +12,7 @@ import {
   featureLegalKinds,
   legalKinds,
   type DraftInput,
+  type DraftSeed,
   type DraftStatus,
   type LegalDocument,
   type LegalDraft,
@@ -50,6 +53,13 @@ export function draftProblems(
     else if (Date.parse(iso) <= now.getTime()) problems.effectiveAt = 'past'
   }
   return problems
+}
+
+export const legalEnglishRules: EnglishRules = {
+  title: { min: LEGAL_TITLE_MIN, max: LEGAL_TITLE_MAX },
+  body: { min: LEGAL_BODY_MIN, max: LEGAL_BODY_MAX },
+  cta_label: null,
+  change_summary: { min: 0, max: LEGAL_SUMMARY_MAX },
 }
 
 export function acceptanceRatio(accepted: number, activeUsers: number) {
@@ -113,13 +123,14 @@ export function toggleRequired(current: readonly LegalKind[], kind: LegalKind, r
   return legalKinds.filter((item) => next.has(item))
 }
 
-export function draftFromDocument(document: LegalDocument): Omit<DraftInput, 'id'> {
+export function draftFromDocument(document: LegalDocument): DraftSeed {
   return {
     kind: document.kind,
     title: document.title,
     body: document.body ?? '',
     changeSummary: '',
     effectiveAt: null,
+    english: { ...englishOf(document.translations), change_summary: '' },
   }
 }
 

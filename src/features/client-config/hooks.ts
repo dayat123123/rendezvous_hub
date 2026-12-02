@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import type { EnglishFields, EnglishRules } from '@/features/bilingual/types'
+
 import { bannersApi, clientConfigApi } from './api'
 import type { AppPlatform, BannerAudience, BannerDraft, ClientConfig } from './types'
 
@@ -56,6 +58,11 @@ export const useSaveBanner = () =>
       const imageUrl = args.image ? await bannersApi.uploadImage(args.image) : args.draft.image_url
       return bannersApi.save(args.id, { ...args.draft, image_url: imageUrl }, args.notify ?? false)
     },
+  )
+
+export const useSaveBannerTranslation = () =>
+  useBannerMutation((args: { id: string; fields: EnglishFields; rules: EnglishRules }) =>
+    bannersApi.saveTranslation(args.id, args.fields, args.rules),
   )
 
 export const useDeleteBanner = () => useBannerMutation((id: string) => bannersApi.remove(id))

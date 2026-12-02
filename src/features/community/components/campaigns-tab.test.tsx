@@ -25,6 +25,7 @@ vi.mock('../api', async (importOriginal) => {
       campaigns: vi.fn(),
       audienceSize: vi.fn(),
       saveCampaign: vi.fn(),
+      saveCampaignTranslation: vi.fn(),
     },
   }
 })
@@ -238,5 +239,85 @@ describe('CampaignsTab segments', () => {
     expect(within(detail).getByText('Pengguna iOS')).toBeVisible()
     expect(within(detail).getByText('Dibuka').nextElementSibling).toHaveTextContent('420 (42%)')
     expect(within(detail).getByText('Diketuk').nextElementSibling).toHaveTextContent('155 (15,5%)')
+  })
+})
+
+describe('CampaignsTab English version', () => {
+  const english = {
+    title: 'Weekly research',
+    body: 'This week’s market summary is out',
+    updated_at: '2026-12-01T02:00:00.000Z',
+    updated_by: { id: 'kirana', name: 'Kirana' },
+  }
+
+  it('saves the English version after the draft and retries on the same draft when it fails', async () => {
+    const user = userEvent.setup()
+    vi.mocked(communityApi.campaigns).mockResolvedValue([campaign()])
+    vi.mocked(communityApi.saveCampaign).mockResolvedValue(campaign({ version: 2 }))
+    vi.mocked(communityApi.saveCampaignTranslation)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(campaign({ version: 2, translations: { en: english } }))
+    renderWithProviders(
+      <>
+        <CampaignsTab />
+        <Toaster />
+      </>,
+      writer,
+    )
+
+    const dialog = await openComposer(user)
+    await user.click(within(dialog).getByText('Versi bahasa Inggris (opsional)'))
+    await user.type(within(dialog).getByRole('textbox', { name: 'Judul bahasa Inggris' }), english.title)
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan draf' }))
+    expect(within(dialog).getByText('Wajib diisi bila versi bahasa Inggris dipakai.')).toBeVisible()
+    expect(communityApi.saveCampaign).not.toHaveBeenCalled()
+
+    await user.type(within(dialog).getByRole('textbox', { name: 'Isi bahasa Inggris' }), english.body)
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan draf' }))
+    await waitFor(() =>
+      expect(communityApi.saveCampaignTranslation).toHaveBeenCalledWith(
+        'camp-1',
+        expect.objectContaining({ title: english.title, body: english.body }),
+      ),
+    )
+    expect(await screen.findByText(/Versi bahasa Inggris belum tersimpan/)).toBeVisible()
+    expect(screen.getByRole('dialog', { name: 'Ubah notifikasi' })).toBeVisible()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan draf' }))
+    await waitFor(() => expect(communityApi.saveCampaignTranslation).toHaveBeenCalledTimes(2))
+    expect(communityApi.saveCampaign).toHaveBeenLastCalledWith('camp-1', expect.anything(), 2)
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Ubah notifikasi' })).not.toBeInTheDocument(),
+    )
+  })
+
+  it('does not call the translation when the English version is unchanged', async () => {
+    const user = userEvent.setup()
+    vi.mocked(communityApi.campaigns).mockResolvedValue([campaign({ translations: { en: english } })])
+    vi.mocked(communityApi.saveCampaign).mockResolvedValue(campaign({ version: 2 }))
+    renderWithProviders(<CampaignsTab />, writer)
+
+    const dialog = await openComposer(user)
+    expect(within(dialog).getByRole('textbox', { name: 'Judul bahasa Inggris' })).toHaveValue(english.title)
+    await user.click(within(dialog).getByRole('button', { name: 'Simpan draf' }))
+    await waitFor(() => expect(communityApi.saveCampaign).toHaveBeenCalled())
+    expect(communityApi.saveCampaignTranslation).not.toHaveBeenCalled()
+  })
+
+  it('lets reviewers read the English version', async () => {
+    const user = userEvent.setup()
+    vi.mocked(communityApi.campaigns).mockResolvedValue([
+      campaign({ status: 'pending', translations: { en: english } }),
+    ])
+    renderWithProviders(<CampaignsTab />, publisher)
+
+    const row = await screen.findByRole('button', { name: /Riset mingguan/ })
+    expect(within(row).getByText('Ada versi bahasa Inggris')).toBeInTheDocument()
+    await user.click(row)
+    const detail = await screen.findByRole('dialog', { name: 'Detail notifikasi' })
+    expect(within(detail).queryByText(english.title)).not.toBeInTheDocument()
+    await user.click(within(detail).getByRole('radio', { name: 'Inggris' }))
+    expect(within(detail).getByText(english.title)).toBeVisible()
+    expect(within(detail).getByText(english.body)).toBeVisible()
   })
 })

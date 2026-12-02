@@ -19,6 +19,16 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useAgent } from '@/features/auth/hooks'
+import { EnglishSection } from '@/features/bilingual/components'
+import { englishErrorText } from '@/features/bilingual/error-text'
+import {
+  emptyEnglish,
+  englishChanged,
+  englishEffective,
+  englishFilled,
+  englishOf,
+  englishProblems,
+} from '@/features/bilingual/logic'
 import { IMAGE_TYPES } from '@/features/conversation/types'
 import { errorText } from '@/lib/error-text'
 import { cn } from '@/lib/utils'
@@ -37,8 +47,20 @@ import {
   findCard,
   isImageAttachment,
 } from '../card-logic'
-import { useOfficialAccounts, useReviewPost, useSavePost, useSubmitPost } from '../hooks'
-import { cleanStock, fromJakartaInput, jakartaInput, stockCodePattern } from '../logic'
+import {
+  useOfficialAccounts,
+  useReviewPost,
+  useSavePost,
+  useSavePostTranslation,
+  useSubmitPost,
+} from '../hooks'
+import {
+  announcementEnglishRules,
+  cleanStock,
+  fromJakartaInput,
+  jakartaInput,
+  stockCodePattern,
+} from '../logic'
 import { postErrorText, postFilesPayload, postFilesProblem } from '../post-files'
 import {
   MAX_POST_BODY,
@@ -76,12 +98,17 @@ export function PostComposer({
   const agent = useAgent()
   const accounts = useOfficialAccounts()
   const save = useSavePost()
+  const translate = useSavePostTranslation()
   const submit = useSubmitPost()
   const review = useReviewPost()
   const active = (accounts.data ?? []).filter((account) => account.disabled_at === null)
+  const [stored, setStored] = useState(post ? { id: post.id, version: post.version } : null)
   const [accountId, setAccountId] = useState(post?.account.id ?? '')
   const [kind, setKind] = useState<PostKind>(post?.kind ?? 'post')
   const [title, setTitle] = useState(post?.title ?? '')
+  const [englishBase, setEnglishBase] = useState(() => englishOf(post?.translations))
+  const [english, setEnglish] = useState(englishBase)
+  const englishIssues = kind === 'announcement' ? englishProblems(english, announcementEnglishRules) : {}
   const [body, setBody] = useState(post?.body ?? '')
   const [media, setMedia] = useState<ImageAttachment[]>((post?.attachments ?? []).filter(isImageAttachment))
   const [layout, setLayout] = useState<Layout>(findCard(post?.attachments ?? []) ? 'card' : 'text')
@@ -99,7 +126,7 @@ export function PostComposer({
   const [publishAt, setPublishAt] = useState(jakartaInput(post?.publish_at ?? null))
   const [touched, setTouched] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
-  const pending = save.isPending || submit.isPending || review.isPending || uploading
+  const pending = save.isPending || translate.isPending || submit.isPending || review.isPending || uploading
   const canPublish = agent.community_permissions.includes('community.publish')
   const directPublish = canPublish && !agent.settings.community_four_eyes
   const effectivePin: Pin = kind === 'announcement' && pin === 'none' ? 'global' : pin
@@ -133,7 +160,8 @@ export function PostComposer({
   const valid =
     Object.values(errors).every((value) => value === undefined) &&
     (layout === 'text' || cardValid(problems)) &&
-    filesProblem === null
+    filesProblem === null &&
+    Object.keys(englishIssues).length === 0
 
   const addImages = async (files: File[]) => {
     if (!accountId) {
@@ -162,10 +190,22 @@ export function PostComposer({
   const persist = async (then: 'draft' | 'submit' | 'publish') => {
     setTouched(true)
     if (!valid) return
+    const announcement = kind === 'announcement'
+    if (!announcement && stored && englishFilled(englishBase)) {
+      try {
+        const cleared = await translate.mutateAsync({ id: stored.id, fields: emptyEnglish })
+        setStored({ id: cleared.id, version: cleared.version })
+        setEnglishBase(emptyEnglish)
+      } catch (error) {
+        toast.error(englishErrorText(error, postErrorText))
+        return
+      }
+    }
+    let saved: CommunityPost
     try {
-      let saved = await save.mutateAsync({
-        id: post?.id ?? null,
-        version: post?.version ?? null,
+      saved = await save.mutateAsync({
+        id: stored?.id ?? null,
+        version: stored?.version ?? null,
         draft: {
           account_id: accountId,
           kind,
@@ -183,6 +223,22 @@ export function PostComposer({
           publish_at: when === 'later' ? fromJakartaInput(publishAt) : null,
         },
       })
+    } catch (error) {
+      toast.error(postErrorText(error))
+      return
+    }
+    setStored({ id: saved.id, version: saved.version })
+    if (announcement && englishChanged(english, englishBase, announcementEnglishRules)) {
+      try {
+        saved = await translate.mutateAsync({ id: saved.id, fields: english })
+      } catch (error) {
+        toast.error(englishErrorText(error, postErrorText))
+        return
+      }
+      setStored({ id: saved.id, version: saved.version })
+      setEnglishBase(englishEffective(english, announcementEnglishRules))
+    }
+    try {
       if (then === 'submit') saved = await submit.mutateAsync({ id: saved.id, version: saved.version })
       if (then === 'publish')
         saved = await review.mutateAsync({ id: saved.id, approve: true, note: null, version: saved.version })
@@ -272,6 +328,16 @@ export function PostComposer({
               />
               {touched ? <FieldError message={errors.title} /> : null}
             </div>
+          ) : null}
+          {kind === 'announcement' ? (
+            <EnglishSection
+              rules={announcementEnglishRules}
+              value={english}
+              onChange={setEnglish}
+              problems={touched ? englishIssues : {}}
+              defaultOpen={englishFilled(englishBase)}
+              disabled={pending}
+            />
           ) : null}
           <fieldset className="flex flex-col gap-1.5">
             <legend className="mb-1.5 text-sm font-medium">{t('moderation.card.layout.label')}</legend>

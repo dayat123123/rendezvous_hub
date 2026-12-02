@@ -22,6 +22,8 @@ import {
   AccordionTrigger,
   Switch,
 } from '@/components/ui/controls'
+import { EnglishBadge } from '@/features/bilingual/components'
+import { hasEnglish } from '@/features/bilingual/logic'
 import { Confirm } from '@/features/nasabah/components/confirm'
 import { legalErrorText } from '@/lib/error-text'
 import { formatNumber, stamp } from '@/lib/time'
@@ -143,8 +145,11 @@ function History({ state, actions }: { state: LegalKindState; actions: Actions }
             {state.history.map((document) => (
               <li key={document.id} className="flex items-center gap-2 border-t py-1.5">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-row">
-                    {t('legal.versionShort', { version: document.version })} · {document.title}
+                  <span className="flex items-center gap-1.5">
+                    <span className="min-w-0 truncate text-row">
+                      {t('legal.versionShort', { version: document.version })} · {document.title}
+                    </span>
+                    {hasEnglish(document.translations) ? <EnglishBadge /> : null}
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     {document.in_effect
@@ -200,7 +205,10 @@ function KindCard({
       {current ? (
         <div className="flex flex-col gap-2">
           <div className="min-w-0">
-            <p className="text-row font-medium break-words">{current.title}</p>
+            <p className="flex flex-wrap items-center gap-1.5 text-row font-medium break-words">
+              {current.title}
+              {hasEnglish(current.translations) ? <EnglishBadge /> : null}
+            </p>
             <p className="text-xs text-muted-foreground">
               {t('legal.currentMeta', {
                 version: current.version,
@@ -254,6 +262,7 @@ function DraftRow({ draft, onOpen }: { draft: LegalDraft; onOpen: () => void }) 
         <div className="flex flex-wrap items-center gap-2">
           <DraftStatusBadge status={draft.status} />
           <span className="text-xs text-muted-foreground">{t(`legal.kinds.${draft.kind}`)}</span>
+          {hasEnglish(draft.translations) ? <EnglishBadge /> : null}
         </div>
         <p className="mt-1 text-row font-medium break-words">{draft.title}</p>
         <p className="text-xs text-muted-foreground">

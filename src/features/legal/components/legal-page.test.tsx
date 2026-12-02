@@ -17,6 +17,7 @@ vi.mock('../api', () => ({
     document: vi.fn(),
     draft: vi.fn(),
     save: vi.fn(),
+    saveTranslation: vi.fn(),
     submit: vi.fn(),
     withdraw: vi.fn(),
     reject: vi.fn(),
@@ -54,6 +55,14 @@ const privacyScheduled: LegalDocument = {
   created_at: '2026-11-01T03:00:00.000Z',
   in_effect: false,
   accepted: 0,
+}
+
+const englishTerms = {
+  title: 'Community Terms and Conditions',
+  body: 'Article 1. Users must keep their account confidential.\nArticle 2. Personal data is protected by law.',
+  change_summary: 'Added the personal data article',
+  updated_at: '2026-09-30T03:00:00.000Z',
+  updated_by: { id: dewi, name: 'Dewi' },
 }
 
 const pendingDraft = (overrides: Partial<LegalDraft> = {}): LegalDraft => ({
@@ -351,6 +360,74 @@ describe('LegalPage', () => {
     expect(within(sheet).getByLabelText('Judul')).toHaveValue('Syarat dan Ketentuan Komunitas')
     expect(within(sheet).getByLabelText('Isi dokumen')).toHaveValue(body)
     expect(legalApi.document).toHaveBeenCalledWith('doc-terms-2')
+  })
+
+  it('shows the English version of a published document', async () => {
+    const user = userEvent.setup()
+    const translated = { ...termsV2, translations: { en: englishTerms } }
+    vi.mocked(legalApi.overview).mockResolvedValue(
+      overview({
+        kinds: overview().kinds.map((kind) =>
+          kind.kind === 'terms' ? { ...kind, current: translated, history: [translated] } : kind,
+        ),
+      }),
+    )
+    vi.mocked(legalApi.document).mockResolvedValue({ ...translated, body })
+    renderPage()
+
+    const terms = await screen.findByRole('region', { name: 'Syarat & Ketentuan' })
+    expect(within(terms).getAllByText('Ada versi bahasa Inggris').length).toBeGreaterThan(0)
+    await user.click(within(terms).getByRole('button', { name: 'Lihat' }))
+    const sheet = await screen.findByRole('dialog')
+    const preview = within(sheet).getByRole('region', { name: 'Pratinjau dokumen' })
+    expect(preview).toHaveTextContent('Pasal 2.')
+    await user.click(within(sheet).getByRole('radio', { name: 'Inggris' }))
+    expect(within(sheet).getByRole('region', { name: 'Pratinjau dokumen' })).toHaveTextContent(
+      'Community Terms and Conditions',
+    )
+    expect(within(sheet).getByText(englishTerms.change_summary)).toBeInTheDocument()
+  })
+
+  it('carries the English version into a draft started from a published document', async () => {
+    const user = userEvent.setup()
+    vi.mocked(legalApi.overview).mockResolvedValue(overview())
+    vi.mocked(legalApi.document).mockResolvedValue({
+      ...termsV2,
+      body,
+      translations: { en: englishTerms },
+    })
+    const saved = {
+      ...pendingDraft(),
+      id: 'draft-new',
+      status: 'draft' as const,
+      created_by_id: kirana.id,
+      updated_by_id: kirana.id,
+    }
+    vi.mocked(legalApi.save).mockResolvedValue(saved)
+    vi.mocked(legalApi.saveTranslation).mockResolvedValue({ ...saved, translations: { en: englishTerms } })
+    renderPage()
+
+    const terms = await screen.findByRole('region', { name: 'Syarat & Ketentuan' })
+    await user.click(within(terms).getByRole('button', { name: 'Buat dari versi berlaku' }))
+    const sheet = await screen.findByRole('dialog')
+    expect(within(sheet).getByRole('textbox', { name: 'Judul bahasa Inggris' })).toHaveValue(
+      englishTerms.title,
+    )
+    expect(within(sheet).getByRole('textbox', { name: 'Isi bahasa Inggris' })).toHaveValue(englishTerms.body)
+    expect(within(sheet).getByRole('textbox', { name: 'Ringkasan perubahan bahasa Inggris' })).toHaveValue('')
+
+    await user.click(within(sheet).getByRole('button', { name: 'Simpan draf' }))
+    await waitFor(() =>
+      expect(legalApi.saveTranslation).toHaveBeenCalledWith('draft-new', {
+        title: englishTerms.title,
+        body: englishTerms.body,
+        cta_label: '',
+        change_summary: '',
+      }),
+    )
+    expect(vi.mocked(legalApi.save).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(legalApi.saveTranslation).mock.invocationCallOrder[0] ?? 0,
+    )
   })
 
   it('asks before throwing away unsaved edits', async () => {

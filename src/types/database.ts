@@ -1142,6 +1142,17 @@ export type Database = {
       }
       retention_run_now: { Args: Record<PropertyKey, never>; Returns: Json }
       room_members: { Args: { p_room_id: string }; Returns: Json }
+      save_content_translation: {
+        Args: {
+          p_body?: string
+          p_change_summary?: string
+          p_cta_label?: string
+          p_kind: string
+          p_ref_id: string
+          p_title?: string
+        }
+        Returns: Json
+      }
       save_my_quick_reply: {
         Args: {
           p_body: string

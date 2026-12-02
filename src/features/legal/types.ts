@@ -1,3 +1,5 @@
+import type { ContentTranslations, EnglishFields } from '@/features/bilingual/types'
+
 export const legalKinds = [
   'terms',
   'community_guidelines',
@@ -31,6 +33,7 @@ export type LegalDocument = {
   approved_by?: string
   in_effect: boolean
   accepted: number
+  translations?: ContentTranslations
 }
 
 export type LegalDraft = {
@@ -55,6 +58,7 @@ export type LegalDraft = {
   reviewed_at?: string
   review_note?: string
   document_id?: string
+  translations?: ContentTranslations
 }
 
 export type LegalKindState = {
@@ -82,3 +86,5 @@ export type DraftInput = {
   changeSummary: string
   effectiveAt: string | null
 }
+
+export type DraftSeed = Omit<DraftInput, 'id'> & { english?: EnglishFields }

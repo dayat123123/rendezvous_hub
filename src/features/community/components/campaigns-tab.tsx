@@ -24,6 +24,22 @@ import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent } from '@/components/ui/overlay'
 import { Textarea } from '@/components/ui/textarea'
 import { useAgent } from '@/features/auth/hooks'
+import {
+  EnglishBadge,
+  EnglishSection,
+  EnglishUpdated,
+  LanguageToggle,
+  type PreviewLanguage,
+} from '@/features/bilingual/components'
+import { englishErrorText } from '@/features/bilingual/error-text'
+import {
+  englishChanged,
+  englishEffective,
+  englishFilled,
+  englishOf,
+  englishProblems,
+  hasEnglish,
+} from '@/features/bilingual/logic'
 import { useCampaignPush } from '@/features/push/hooks'
 import { Confirm } from '@/features/nasabah/components/confirm'
 import { errorText } from '@/lib/error-text'
@@ -37,9 +53,11 @@ import {
   useOfficialAccounts,
   useReviewCampaign,
   useSaveCampaign,
+  useSaveCampaignTranslation,
   useSubmitCampaign,
 } from '../hooks'
 import {
+  campaignEnglishRules,
   campaignFilters,
   canCancel,
   canEdit,
@@ -111,8 +129,16 @@ function CampaignComposer({
   const accounts = useOfficialAccounts()
   const posts = useCommunityPosts()
   const save = useSaveCampaign()
+  const translate = useSaveCampaignTranslation()
   const submit = useSubmitCampaign()
   const review = useReviewCampaign()
+  const [stored, setStored] = useState(campaign ? { id: campaign.id, version: campaign.version } : null)
+  const [englishBase, setEnglishBase] = useState(() => englishOf(campaign?.translations))
+  const [english, setEnglish] = useState(englishBase)
+  const [previewLanguage, setPreviewLanguage] = useState<PreviewLanguage>('id')
+  const englishIssues = englishProblems(english, campaignEnglishRules)
+  const englishShown = englishEffective(english, campaignEnglishRules)
+  const previewEnglish = englishFilled(englishShown) && previewLanguage === 'en'
   const active = (accounts.data ?? []).filter((account) => account.disabled_at === null)
   const published = (posts.data ?? []).filter((post) => post.status === 'published' && !post.post?.deleted)
   const [accountId, setAccountId] = useState(campaign?.account.id ?? '')
@@ -126,7 +152,7 @@ function CampaignComposer({
   const [sendAt, setSendAt] = useState(jakartaInput(campaign?.send_at ?? null))
   const [touched, setTouched] = useState(false)
   const audience = segmentQuery(segment)
-  const pending = save.isPending || submit.isPending || review.isPending
+  const pending = save.isPending || translate.isPending || submit.isPending || review.isPending
   const directPublish =
     agent.community_permissions.includes('community.publish') && !agent.settings.community_four_eyes
   const account = active.find((item) => item.id === accountId) ?? null
@@ -143,15 +169,17 @@ function CampaignComposer({
         ? t('community.errors.scheduleFuture')
         : undefined,
   }
-  const valid = Object.values(errors).every((value) => value === undefined)
+  const valid =
+    Object.values(errors).every((value) => value === undefined) && Object.keys(englishIssues).length === 0
 
   const persist = async (then: 'draft' | 'submit' | 'publish') => {
     setTouched(true)
     if (!valid) return
+    let saved: Campaign
     try {
-      let saved = await save.mutateAsync({
-        id: campaign?.id ?? null,
-        version: campaign?.version ?? null,
+      saved = await save.mutateAsync({
+        id: stored?.id ?? null,
+        version: stored?.version ?? null,
         draft: {
           account_id: accountId,
           title: title.trim(),
@@ -166,6 +194,22 @@ function CampaignComposer({
           send_at: later ? fromJakartaInput(sendAt) : null,
         },
       })
+    } catch (error) {
+      toast.error(errorText(error))
+      return
+    }
+    setStored({ id: saved.id, version: saved.version })
+    if (englishChanged(english, englishBase, campaignEnglishRules)) {
+      try {
+        saved = await translate.mutateAsync({ id: saved.id, fields: english })
+      } catch (error) {
+        toast.error(englishErrorText(error, errorText))
+        return
+      }
+      setStored({ id: saved.id, version: saved.version })
+      setEnglishBase(englishShown)
+    }
+    try {
       if (then === 'submit') saved = await submit.mutateAsync({ id: saved.id, version: saved.version })
       if (then === 'publish')
         saved = await review.mutateAsync({ id: saved.id, approve: true, note: null, version: saved.version })
@@ -241,9 +285,24 @@ function CampaignComposer({
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">{t('community.preview')}</span>
-              <NotificationPreview account={account} title={title.trim()} body={body.trim()} />
+              {englishFilled(englishShown) ? (
+                <LanguageToggle value={previewLanguage} onChange={setPreviewLanguage} />
+              ) : null}
+              <NotificationPreview
+                account={account}
+                title={previewEnglish ? englishShown.title : title.trim()}
+                body={previewEnglish ? englishShown.body : body.trim()}
+              />
             </div>
           </div>
+          <EnglishSection
+            rules={campaignEnglishRules}
+            value={english}
+            onChange={setEnglish}
+            problems={touched ? englishIssues : {}}
+            defaultOpen={englishFilled(englishBase)}
+            disabled={pending}
+          />
           <fieldset className="flex flex-col gap-2 rounded-lg border p-3">
             <legend className="px-1 text-sm font-medium">{t('community.linkTarget')}</legend>
             <RadioGroup
@@ -383,6 +442,9 @@ function CampaignDetail({ campaign, onEdit }: { campaign: Campaign; onEdit: () =
   const cancel = useCancelCampaign()
   const [rejecting, setRejecting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [language, setLanguage] = useState<PreviewLanguage>('id')
+  const english = campaign.translations?.en
+  const showEnglish = Boolean(english?.title) && language === 'en'
   const busy = submit.isPending || review.isPending || cancel.isPending
   const scheduled = Boolean(campaign.send_at && campaign.send_at > new Date().toISOString())
   const run = (action: Promise<unknown>, message: string) =>
@@ -394,7 +456,17 @@ function CampaignDetail({ campaign, onEdit }: { campaign: Campaign; onEdit: () =
         <CampaignStatusText status={campaign.status} />
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-        <NotificationPreview account={campaign.account} title={campaign.title} body={campaign.body} />
+        {english?.title ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <LanguageToggle value={language} onChange={setLanguage} />
+            {showEnglish ? <EnglishUpdated version={english} /> : null}
+          </div>
+        ) : null}
+        <NotificationPreview
+          account={campaign.account}
+          title={showEnglish ? (english?.title ?? campaign.title) : campaign.title}
+          body={showEnglish ? (english?.body ?? campaign.body) : campaign.body}
+        />
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
           <div>
             <dt className="text-xs text-muted-foreground">{t('community.audience')}</dt>
@@ -617,7 +689,10 @@ export function CampaignsTab() {
                 className="flex w-full flex-col gap-1 border-b px-1 py-3 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
               >
                 <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <span className="min-w-0 truncate text-row font-medium">{campaign.title}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="min-w-0 truncate text-row font-medium">{campaign.title}</span>
+                    {hasEnglish(campaign.translations) ? <EnglishBadge /> : null}
+                  </span>
                   <CampaignStatusText status={campaign.status} />
                 </span>
                 <span className="text-row text-muted-foreground">{excerpt(campaign.body, 140)}</span>

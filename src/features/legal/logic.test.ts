@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
+import { emptyEnglish, englishArgs, englishProblems } from '@/features/bilingual/logic'
+
 import {
   acceptanceRatio,
   draftActions,
+  draftFromDocument,
   draftProblems,
   isoToWibInput,
+  legalEnglishRules,
   sortDrafts,
   toggleRequired,
   wibInputToIso,
 } from './logic'
-import type { LegalDraft } from './types'
+import type { LegalDocument, LegalDraft } from './types'
 
 const me = 'me'
 const other = 'other'
@@ -122,5 +126,86 @@ describe('helpers', () => {
       draft({ id: 'c', status: 'rejected', updated_at: '2026-11-02T00:00:00.000Z' }),
     ])
     expect(sorted.map((item) => item.id)).toEqual(['b', 'c', 'a'])
+  })
+})
+
+describe('legalEnglishRules', () => {
+  const english = (patch: Partial<typeof emptyEnglish>) => ({ ...emptyEnglish, ...patch })
+  const text = 'Article 1. Users must keep their account and password confidential. '
+
+  it('needs an English title and body of the same length as the Indonesian draft', () => {
+    expect(englishProblems(emptyEnglish, legalEnglishRules)).toEqual({})
+    expect(englishProblems(english({ change_summary: 'Clarified article 1' }), legalEnglishRules)).toEqual({
+      title: 'required',
+      body: 'required',
+    })
+    expect(englishProblems(english({ title: 'Terms', body: 'Too short' }), legalEnglishRules)).toEqual({
+      body: 'length',
+    })
+    expect(englishProblems(english({ title: 'Terms', body: text }), legalEnglishRules)).toEqual({})
+  })
+
+  it('keeps the English change summary optional up to its limit', () => {
+    expect(
+      englishProblems(
+        english({ title: 'Terms', body: text, change_summary: 'x'.repeat(2001) }),
+        legalEnglishRules,
+      ),
+    ).toEqual({ change_summary: 'length' })
+    expect(
+      englishArgs(english({ title: 'Terms', body: text, cta_label: 'Open' }), legalEnglishRules),
+    ).toEqual({
+      p_title: 'Terms',
+      p_body: text.trim(),
+      p_cta_label: null,
+      p_change_summary: null,
+    })
+  })
+})
+
+describe('draftFromDocument', () => {
+  const published: LegalDocument = {
+    id: 'doc-1',
+    kind: 'privacy',
+    version: 2,
+    title: 'Kebijakan Privasi',
+    body,
+    change_summary: 'Menambah pasal cookie',
+    effective_at: '2026-10-01T03:00:00.000Z',
+    created_at: '2026-09-30T03:00:00.000Z',
+    in_effect: true,
+    accepted: 10,
+  }
+
+  it('copies the text of a published version without its change summary or date', () => {
+    expect(draftFromDocument(published)).toEqual({
+      kind: 'privacy',
+      title: 'Kebijakan Privasi',
+      body,
+      changeSummary: '',
+      effectiveAt: null,
+      english: emptyEnglish,
+    })
+  })
+
+  it('prefills the English version and starts a fresh English change summary', () => {
+    const seed = draftFromDocument({
+      ...published,
+      translations: {
+        en: {
+          title: 'Privacy Policy',
+          body: 'Article 1. We protect personal data.',
+          change_summary: 'Added the cookie article',
+          updated_at: '2026-09-30T03:00:00.000Z',
+          updated_by: null,
+        },
+      },
+    })
+    expect(seed.english).toEqual({
+      title: 'Privacy Policy',
+      body: 'Article 1. We protect personal data.',
+      cta_label: '',
+      change_summary: '',
+    })
   })
 })

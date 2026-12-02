@@ -16,6 +16,15 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { EnglishSection, LanguageToggle, type PreviewLanguage } from '@/features/bilingual/components'
+import { englishErrorText } from '@/features/bilingual/error-text'
+import {
+  englishChanged,
+  englishEffective,
+  englishFilled,
+  englishOf,
+  englishProblems,
+} from '@/features/bilingual/logic'
 import { fromJakartaInput, jakartaInput, staffMediaUrl } from '@/features/community/logic'
 import { FieldText } from '@/features/system/components/system-ui'
 import { bannerErrorText } from '@/lib/error-text'
@@ -24,8 +33,8 @@ import { appEnv } from '@/lib/supabase'
 import { Confirm } from '@/features/nasabah/components/confirm'
 import { formatNumber } from '@/lib/time'
 
-import { useBannerSettings, useNoticePreview, useSaveBanner } from '../hooks'
-import { bannerDraft, bannerProblems, type BannerProblems } from '../logic'
+import { useBannerSettings, useNoticePreview, useSaveBanner, useSaveBannerTranslation } from '../hooks'
+import { bannerDraft, bannerEnglishRules, bannerProblems, type BannerProblems } from '../logic'
 import {
   appPlatforms,
   BANNER_AUDIENCE_DAYS_MAX,
@@ -101,9 +110,16 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
   const { t } = useTranslation()
   const id = useId()
   const save = useSaveBanner()
+  const translate = useSaveBannerTranslation()
   const settings = useBannerSettings()
   const schemes = settings.data?.deep_link_schemes ?? []
-  const initial = bannerDraft(editing)
+  const [saved, setSaved] = useState<AppBanner | null>(null)
+  const base = saved ?? editing
+  const initial = bannerDraft(base)
+  const [englishBase] = useState(() => englishOf(editing?.translations))
+  const [english, setEnglish] = useState(englishBase)
+  const [previewLanguage, setPreviewLanguage] = useState<PreviewLanguage>('id')
+  const busy = save.isPending || translate.isPending
   const [notify, setNotify] = useState(true)
   const preview = useNoticePreview()
   const [confirming, setConfirming] = useState<(BannerNoticePreview & { scheduled: boolean }) | null>(null)
@@ -165,6 +181,15 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
   }
   const problems = bannerProblems(current, { startsText, endsText, schemes })
   const text = useProblemText(checked ? problems : {}, schemes, draft.display)
+  const englishRules = bannerEnglishRules({
+    body: current.body,
+    cta_label: current.link_url ? current.cta_label : null,
+    display: draft.display,
+  })
+  const englishIssues = englishProblems(english, englishRules)
+  const englishShown = englishEffective(english, englishRules)
+  const hasEnglishPreview = englishFilled(englishShown)
+  const previewEnglish = hasEnglishPreview && previewLanguage === 'en'
   const field = (name: string, error: string | undefined) => ({
     id: `${id}-${name}`,
     'aria-invalid': error ? true : undefined,
@@ -188,23 +213,34 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
     )
   }
 
-  const persist = () =>
-    void save
-      .mutateAsync({
-        id: editing?.id ?? null,
+  const persist = async () => {
+    let result: AppBanner
+    try {
+      result = await save.mutateAsync({
+        id: base?.id ?? null,
         draft: current,
         image: popup && image.kind === 'new' ? image.blob : null,
-        notify: !editing && notify,
+        notify: !base && notify,
       })
-      .then((saved) => {
-        toast.success(savedText(saved.notice))
-        setConfirming(null)
-        onClose()
-      })
-      .catch((error: unknown) => {
-        setConfirming(null)
-        toast.error(bannerErrorText(error))
-      })
+    } catch (error) {
+      setConfirming(null)
+      toast.error(bannerErrorText(error))
+      return
+    }
+    setConfirming(null)
+    if (englishChanged(english, englishBase, englishRules)) {
+      try {
+        await translate.mutateAsync({ id: result.id, fields: english, rules: englishRules })
+      } catch (error) {
+        setSaved(result)
+        if (image.kind === 'new') setImage({ kind: 'keep' })
+        toast.error(englishErrorText(error, bannerErrorText))
+        return
+      }
+    }
+    toast.success(savedText(result.notice))
+    onClose()
+  }
 
   const savedText = (notice: BannerNotice | null | undefined) =>
     !notice
@@ -222,8 +258,8 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
       onSubmit={(event) => {
         event.preventDefault()
         setChecked(true)
-        if (Object.keys(problems).length > 0) return
-        if (!editing && notify) {
+        if (Object.keys(problems).length > 0 || Object.keys(englishIssues).length > 0) return
+        if (!base && notify) {
           preview
             .mutateAsync({ audience: current.audience, days: current.audience_days })
             .then((result) =>
@@ -235,7 +271,7 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
             .catch((error: unknown) => toast.error(bannerErrorText(error)))
           return
         }
-        persist()
+        void persist()
       }}
     >
       <div className="flex min-w-0 flex-col gap-4">
@@ -259,7 +295,7 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
             shown={shownImage}
             ratio={ratio}
             reselect={shownImage !== null && image.kind === 'keep' && initial.image_ratio !== ratio}
-            disabled={save.isPending}
+            disabled={busy}
             onRatio={(next) => {
               setRatio(next)
               if (source && image.kind === 'new') setCropping(source)
@@ -343,6 +379,15 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
             <FieldText id={`${id}-cta-text`} error={text.cta} hint={t('platform.banners.hints.cta')} />
           </div>
         </div>
+        <EnglishSection
+          rules={englishRules}
+          value={english}
+          onChange={setEnglish}
+          problems={checked ? englishIssues : {}}
+          defaultOpen={englishFilled(englishBase)}
+          disabled={busy}
+          bodyRows={popup ? 6 : 3}
+        />
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-medium">{t('platform.banners.fields.frequency')}</legend>
           <RadioGroup
@@ -421,7 +466,7 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
             <FieldText
               id={`${id}-starts-text`}
               error={text.starts}
-              hint={editing ? t('platform.banners.hints.startsEdit') : t('platform.banners.hints.startsNew')}
+              hint={base ? t('platform.banners.hints.startsEdit') : t('platform.banners.hints.startsNew')}
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -514,7 +559,7 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
             </span>
           </span>
         </label>
-        {editing ? null : (
+        {base ? null : (
           <label className="flex items-start gap-2 text-row">
             <Switch className="mt-0.5" checked={notify} onCheckedChange={setNotify} />
             <span>
@@ -526,25 +571,26 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
           </label>
         )}
       </div>
-      <div className="sm:sticky sm:top-0 sm:self-start">
+      <div className="flex flex-col gap-2 sm:sticky sm:top-0 sm:self-start">
+        {hasEnglishPreview ? <LanguageToggle value={previewLanguage} onChange={setPreviewLanguage} /> : null}
         <BannerPreview
           display={draft.display}
           level={draft.level}
-          title={current.title}
-          body={current.body}
+          title={previewEnglish ? englishShown.title || current.title : current.title}
+          body={previewEnglish ? englishShown.body || current.body : current.body}
           link={current.link_url}
-          cta={current.cta_label}
+          cta={previewEnglish ? englishShown.cta_label || current.cta_label : current.cta_label}
           image={popup ? shownImage : null}
           imageRatio={current.image_ratio}
           dismissible={draft.dismissible}
         />
       </div>
       <DialogFooter className="sm:col-span-2">
-        <Button type="button" variant="outline" disabled={save.isPending} onClick={onClose}>
+        <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
           {t('app.cancel')}
         </Button>
-        <Button type="submit" disabled={save.isPending || preview.isPending}>
-          {save.isPending || preview.isPending ? <LoaderCircleIcon className="animate-spin" /> : null}
+        <Button type="submit" disabled={busy || preview.isPending}>
+          {busy || preview.isPending ? <LoaderCircleIcon className="animate-spin" /> : null}
           {t('app.save')}
         </Button>
       </DialogFooter>
@@ -561,9 +607,9 @@ function BannerForm({ editing, onClose }: { editing: AppBanner | null; onClose: 
               : t('platform.banners.noticeConfirmNow')
         }
         action={confirming?.four_eyes ? t('platform.banners.noticeSubmit') : t('platform.banners.noticeSend')}
-        pending={save.isPending}
+        pending={busy}
         onClose={() => setConfirming(null)}
-        onConfirm={persist}
+        onConfirm={() => void persist()}
       />
     </form>
   )

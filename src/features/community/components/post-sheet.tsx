@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent } from '@/components/ui/overlay'
 import { useAgent } from '@/features/auth/hooks'
+import { EnglishUpdated } from '@/features/bilingual/components'
 import { Confirm } from '@/features/nasabah/components/confirm'
 import { errorText } from '@/lib/error-text'
 import { formatNumber, stamp } from '@/lib/time'
@@ -83,6 +84,7 @@ export function PostDetail({ post, onEdit }: { post: CommunityPost; onEdit: () =
     void action.then(() => toast.success(message)).catch((error: unknown) => toast.error(errorText(error)))
   const card = findCard(post.attachments)
   const cardDoc = card ? readCardDocument(card.document) : null
+  const english = post.translations?.en
   const pinLabel = post.pin_scope
     ? post.pin_scope === 'stock'
       ? t('community.pinnedStock', { code: post.pin_stock })
@@ -104,6 +106,17 @@ export function PostDetail({ post, onEdit }: { post: CommunityPost; onEdit: () =
       <div className="min-h-0 flex-1 overflow-y-auto">
         <article className="flex flex-col gap-3 border-b px-5 py-4">
           {post.title ? <h2 className="text-panel font-semibold">{post.title}</h2> : null}
+          {post.kind === 'announcement' && english?.title ? (
+            <section aria-labelledby="post-english-title" className="flex flex-col gap-0.5">
+              <h3 id="post-english-title" className="text-xs font-medium text-muted-foreground">
+                {t('bilingual.fields.title')}
+              </h3>
+              <p lang="en" className="text-sm font-medium break-words">
+                {english.title}
+              </p>
+              <EnglishUpdated version={english} />
+            </section>
+          ) : null}
           {cardDoc ? (
             <>
               <section aria-labelledby="post-card-title" className="flex flex-col gap-2">
