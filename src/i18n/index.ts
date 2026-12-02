@@ -5,6 +5,7 @@ import { logger } from '@/lib/logger'
 import { readLocal } from '@/lib/storage'
 
 import type { account } from './account/id'
+import type { bilingual } from './bilingual/id'
 import type { evidence } from './evidence/id'
 import type { help } from './help/id'
 import { id } from './id'
@@ -32,6 +33,7 @@ type Bundles = {
   help: typeof help
   trade: typeof trade
   system: typeof system
+  bilingual: typeof bilingual
 }
 export type Bundle = keyof Bundles
 
@@ -86,6 +88,10 @@ const bundleLoaders: { [B in Bundle]: Record<Language, () => Promise<Bundles[B]>
   system: {
     id: () => import('./system/id').then((module) => module.system),
     en: () => import('./system/en').then((module) => module.system),
+  },
+  bilingual: {
+    id: () => import('./bilingual/id').then((module) => module.bilingual),
+    en: () => import('./bilingual/en').then((module) => module.bilingual),
   },
 }
 

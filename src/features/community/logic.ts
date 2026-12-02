@@ -1,8 +1,15 @@
+import type { EnglishRules } from '@/features/bilingual/types'
 import { canManageFeatures, isSuperAdmin } from '@/features/presence/types'
 import { format } from '@/lib/time'
 
 import {
+  ANNOUNCEMENT_TITLE_MAX,
+  ANNOUNCEMENT_TITLE_MIN,
   AUDIENCE_DAYS_MAX,
+  CAMPAIGN_BODY_MAX,
+  CAMPAIGN_BODY_MIN,
+  CAMPAIGN_TITLE_MAX,
+  CAMPAIGN_TITLE_MIN,
   SLOW_MODE_MAX,
   stockCodePattern,
   type Appeal,
@@ -23,6 +30,20 @@ import {
 } from './types'
 
 type Perms = readonly string[]
+
+export const campaignEnglishRules: EnglishRules = {
+  title: { min: CAMPAIGN_TITLE_MIN, max: CAMPAIGN_TITLE_MAX },
+  body: { min: CAMPAIGN_BODY_MIN, max: CAMPAIGN_BODY_MAX },
+  cta_label: null,
+  change_summary: null,
+}
+
+export const announcementEnglishRules: EnglishRules = {
+  title: { min: ANNOUNCEMENT_TITLE_MIN, max: ANNOUNCEMENT_TITLE_MAX },
+  body: null,
+  cta_label: null,
+  change_summary: null,
+}
 
 const can = (perms: Perms, permission: CommunityPermission) => perms.includes(permission)
 

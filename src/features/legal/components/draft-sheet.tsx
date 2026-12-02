@@ -36,6 +36,17 @@ import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent } from '@/components/ui/overlay'
 import { Textarea } from '@/components/ui/textarea'
 import { useAgent } from '@/features/auth/hooks'
+import { EnglishSection, LanguageToggle, type PreviewLanguage } from '@/features/bilingual/components'
+import { englishErrorText } from '@/features/bilingual/error-text'
+import {
+  emptyEnglish,
+  englishChanged,
+  englishEffective,
+  englishFilled,
+  englishOf,
+  englishProblems,
+} from '@/features/bilingual/logic'
+import { englishFieldNames, type EnglishFields } from '@/features/bilingual/types'
 import { useNow } from '@/hooks/use-now'
 import { ReasonDialog } from '@/features/community/components/shared'
 import { Confirm } from '@/features/nasabah/components/confirm'
@@ -43,22 +54,35 @@ import { legalErrorText } from '@/lib/error-text'
 import { formatNumber } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
-import { useDraftAction, useLegalDraft, useRejectDraft, useSaveDraft } from '../hooks'
-import { draftActions, draftProblems, isoToWibInput, wibInputToIso, wibStamp } from '../logic'
+import {
+  useDraftAction,
+  useLegalDraft,
+  useRejectDraft,
+  useSaveDraft,
+  useSaveDraftTranslation,
+} from '../hooks'
+import {
+  draftActions,
+  draftProblems,
+  isoToWibInput,
+  legalEnglishRules,
+  wibInputToIso,
+  wibStamp,
+} from '../logic'
 import {
   LEGAL_BODY_MAX,
   LEGAL_BODY_MIN,
   LEGAL_SUMMARY_MAX,
   LEGAL_TITLE_MAX,
   legalKinds,
-  type DraftInput,
+  type DraftSeed,
   type LegalDraft,
   type LegalKind,
   type LegalOverview,
 } from '../types'
 import { DraftStatusBadge, Fact, LegalPreview } from './legal-ui'
 
-export type DraftTarget = { id: null; seed: Omit<DraftInput, 'id'> } | { id: string }
+export type DraftTarget = { id: null; seed: DraftSeed } | { id: string }
 
 type Form = {
   kind: LegalKind
@@ -66,16 +90,20 @@ type Form = {
   body: string
   changeSummary: string
   effectiveInput: string
+  english: EnglishFields
 }
 
-const sameForm = (a: Form, b: Form) =>
+const sameMain = (a: Form, b: Form) =>
   a.kind === b.kind &&
   a.title === b.title &&
   a.body === b.body &&
   a.changeSummary === b.changeSummary &&
   a.effectiveInput === b.effectiveInput
 
-function formOf(source: Omit<DraftInput, 'id'> | LegalDraft): Form {
+const sameForm = (a: Form, b: Form) =>
+  sameMain(a, b) && englishFieldNames.every((name) => a.english[name] === b.english[name])
+
+function formOf(source: DraftSeed | LegalDraft): Form {
   const effective = 'effectiveAt' in source ? source.effectiveAt : (source.effective_at ?? null)
   return {
     kind: source.kind,
@@ -83,6 +111,7 @@ function formOf(source: Omit<DraftInput, 'id'> | LegalDraft): Form {
     body: source.body ?? '',
     changeSummary: 'changeSummary' in source ? source.changeSummary : (source.change_summary ?? ''),
     effectiveInput: effective ? isoToWibInput(effective) : '',
+    english: 'effectiveAt' in source ? (source.english ?? emptyEnglish) : englishOf(source.translations),
   }
 }
 
@@ -104,7 +133,7 @@ function DraftEditor({
   onDone,
 }: {
   draft: LegalDraft | null
-  seed: Omit<DraftInput, 'id'> | null
+  seed: DraftSeed | null
   overview: LegalOverview
   onSaved: (id: string) => void
   onDirty: (dirty: boolean) => void
@@ -114,6 +143,7 @@ function DraftEditor({
   const { t } = useTranslation()
   const ids = useId()
   const save = useSaveDraft()
+  const translate = useSaveDraftTranslation()
   const action = useDraftAction()
   const [baseline, setBaseline] = useState<Form>(() =>
     draft
@@ -121,15 +151,24 @@ function DraftEditor({
       : formOf(seed ?? { kind: 'terms', title: '', body: '', changeSummary: '', effectiveAt: null }),
   )
   const [form, setForm] = useState<Form>(baseline)
+  const [createdId, setCreatedId] = useState<string | null>(null)
+  const [englishStored, setEnglishStored] = useState(() =>
+    draft ? englishOf(draft.translations) : emptyEnglish,
+  )
   const [mode, setMode] = useState<'write' | 'preview'>('write')
+  const [previewLanguage, setPreviewLanguage] = useState<PreviewLanguage>('id')
   const [checked, setChecked] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const now = useNow(30_000)
   const problems = draftProblems(form, now)
+  const englishIssues = englishProblems(form.english, legalEnglishRules)
+  const englishShown = englishEffective(form.english, legalEnglishRules)
+  const previewEnglish = englishFilled(englishShown) && previewLanguage === 'en'
   const shown = checked ? problems : {}
-  const valid = Object.keys(problems).length === 0
+  const valid = Object.keys(problems).length === 0 && Object.keys(englishIssues).length === 0
   const dirty = !sameForm(form, baseline)
-  const busy = save.isPending || action.isPending
+  const draftId = draft?.id ?? createdId
+  const busy = save.isPending || translate.isPending || action.isPending
   const bodyLength = form.body.trim().length
   const update = (patch: Partial<Form>) => setForm((current) => ({ ...current, ...patch }))
 
@@ -138,18 +177,20 @@ function DraftEditor({
     return () => onDirty(false)
   }, [dirty, onDirty])
 
-  const persist = async () => {
+  const saveMain = async () => {
+    if (draftId && sameMain(form, baseline)) return draftId
     const effectiveAt = form.effectiveInput.trim() ? wibInputToIso(form.effectiveInput) : null
     const saved = await save.mutateAsync({
-      id: draft?.id ?? null,
+      id: draftId,
       kind: form.kind,
       title: form.title,
       body: form.body,
       changeSummary: form.changeSummary,
       effectiveAt,
     })
-    setBaseline(form)
-    return saved
+    setCreatedId(saved.id)
+    setBaseline((current) => ({ ...form, english: current.english }))
+    return saved.id
   }
 
   const run = async (submit: boolean) => {
@@ -158,15 +199,31 @@ function DraftEditor({
       setMode('write')
       return
     }
+    let id: string
     try {
-      const saved = dirty || !draft ? await persist() : draft
+      id = await saveMain()
+    } catch (error) {
+      toast.error(legalErrorText(error))
+      return
+    }
+    if (englishChanged(form.english, englishStored, legalEnglishRules)) {
+      try {
+        await translate.mutateAsync({ id, fields: form.english })
+      } catch (error) {
+        toast.error(englishErrorText(error, legalErrorText))
+        return
+      }
+      setEnglishStored(englishShown)
+    }
+    setBaseline(form)
+    try {
       if (submit) {
-        await action.mutateAsync({ id: saved.id, action: 'submit' })
+        await action.mutateAsync({ id, action: 'submit' })
         toast.success(t('legal.toast.submitted'))
       } else {
         toast.success(t('legal.toast.saved'))
       }
-      if (!draft) onSaved(saved.id)
+      if (!draft) onSaved(id)
     } catch (error) {
       toast.error(legalErrorText(error))
     }
@@ -224,7 +281,16 @@ function DraftEditor({
           </p>
         ) : null}
         {mode === 'preview' ? (
-          <LegalPreview title={form.title} body={form.body} />
+          <div className="flex flex-col gap-3">
+            {englishFilled(englishShown) ? (
+              <LanguageToggle value={previewLanguage} onChange={setPreviewLanguage} />
+            ) : null}
+            {previewEnglish ? (
+              <LegalPreview title={englishShown.title} body={englishShown.body} lang="en" />
+            ) : (
+              <LegalPreview title={form.title} body={form.body} />
+            )}
+          </div>
         ) : (
           <form
             id={`${ids}-form`}
@@ -325,6 +391,16 @@ function DraftEditor({
                 {t('legal.editor.summaryHint', { max: formatNumber(LEGAL_SUMMARY_MAX) })}
               </FieldHint>
             </div>
+            <EnglishSection
+              rules={legalEnglishRules}
+              value={form.english}
+              onChange={(english) => update({ english })}
+              problems={checked ? englishIssues : {}}
+              defaultOpen={englishFilled(form.english)}
+              disabled={busy}
+              bodyRows={12}
+              bodyClassName="min-h-60 font-mono text-row leading-relaxed"
+            />
           </form>
         )}
       </div>
@@ -459,6 +535,9 @@ function DraftReview({
   const reject = useRejectDraft()
   const [approving, setApproving] = useState(false)
   const [rejecting, setRejecting] = useState(false)
+  const [language, setLanguage] = useState<PreviewLanguage>('id')
+  const english = draft.translations?.en
+  const showEnglish = Boolean(english?.title) && language === 'en'
   const allowed = draftActions(draft, agent.id, overview.four_eyes)
   const busy = action.isPending || reject.isPending
   const now = useNow(30_000)
@@ -502,12 +581,31 @@ function DraftReview({
           <Fact label={t('legal.bodyLength')}>
             {t('legal.characters', { value: formatNumber(draft.body_length) })}
           </Fact>
+          {english?.title ? (
+            <Fact label={t('bilingual.heading')} className="sm:col-span-2">
+              {t('bilingual.updated', {
+                name: english.updated_by?.name ?? '–',
+                time: wibStamp(english.updated_at),
+              })}
+            </Fact>
+          ) : null}
           <Fact label={t('legal.changes')} className="sm:col-span-2">
-            <span className="whitespace-pre-wrap">{draft.change_summary ?? t('legal.noChanges')}</span>
+            <span
+              lang={showEnglish && english?.change_summary ? 'en' : undefined}
+              className="whitespace-pre-wrap"
+            >
+              {(showEnglish ? (english?.change_summary ?? draft.change_summary) : draft.change_summary) ??
+                t('legal.noChanges')}
+            </span>
           </Fact>
         </dl>
-        <div className="px-5 py-4">
-          <LegalPreview title={draft.title} body={draft.body ?? ''} />
+        <div className="flex flex-col gap-3 px-5 py-4">
+          {english?.title ? <LanguageToggle value={language} onChange={setLanguage} /> : null}
+          {showEnglish ? (
+            <LegalPreview title={english?.title ?? ''} body={english?.body ?? ''} lang="en" />
+          ) : (
+            <LegalPreview title={draft.title} body={draft.body ?? ''} />
+          )}
         </div>
       </div>
       <footer className="flex flex-col gap-2 border-t px-5 py-3">

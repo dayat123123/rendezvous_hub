@@ -1,5 +1,8 @@
+import { saveTranslation } from '@/features/bilingual/api'
+import type { EnglishFields } from '@/features/bilingual/types'
 import { rpc } from '@/lib/supabase'
 
+import { legalEnglishRules } from './logic'
 import type { DraftInput, LegalDocument, LegalDraft, LegalKind, LegalOverview } from './types'
 
 export const legalApi = {
@@ -28,6 +31,8 @@ export const legalApi = {
       p_change_summary: input.changeSummary.trim() || null,
       p_effective_at: input.effectiveAt,
     }),
+  saveTranslation: (id: string, fields: EnglishFields) =>
+    saveTranslation<LegalDraft>('legal', id, fields, legalEnglishRules),
   submit: (id: string) => rpc<LegalDraft>('legal_draft_submit', { p_id: id }),
   withdraw: (id: string) => rpc<LegalDraft>('legal_draft_withdraw', { p_id: id }),
   reject: (id: string, note: string) => rpc<LegalDraft>('legal_draft_reject', { p_id: id, p_note: note }),

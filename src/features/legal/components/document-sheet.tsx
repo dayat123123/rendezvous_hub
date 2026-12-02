@@ -1,9 +1,11 @@
 import { FilePlus2Icon } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ErrorState, ListSkeleton } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent } from '@/components/ui/overlay'
+import { LanguageToggle, type PreviewLanguage } from '@/features/bilingual/components'
 import { formatNumber } from '@/lib/time'
 
 import { useLegalDocument } from '../hooks'
@@ -19,6 +21,10 @@ function DocumentBody({
   onDraftFrom: (document: LegalDocument) => void
 }) {
   const { t } = useTranslation()
+  const [language, setLanguage] = useState<PreviewLanguage>('id')
+  const english = document.translations?.en
+  const showEnglish = Boolean(english?.title) && language === 'en'
+  const summary = showEnglish ? (english?.change_summary ?? document.change_summary) : document.change_summary
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex flex-col gap-1 border-b px-5 pt-4 pr-12 pb-3">
@@ -36,14 +42,32 @@ function DocumentBody({
           <Fact label={t('legal.acceptedLabel')}>{formatNumber(document.accepted)}</Fact>
           <Fact label={t('legal.author')}>{document.created_by ?? '–'}</Fact>
           <Fact label={t('legal.approver')}>{document.approved_by ?? '–'}</Fact>
-          {document.change_summary ? (
+          {english?.title ? (
+            <Fact label={t('bilingual.heading')} className="sm:col-span-2">
+              {t('bilingual.updated', {
+                name: english.updated_by?.name ?? '–',
+                time: wibStamp(english.updated_at),
+              })}
+            </Fact>
+          ) : null}
+          {summary ? (
             <Fact label={t('legal.changes')} className="sm:col-span-2">
-              <span className="whitespace-pre-wrap">{document.change_summary}</span>
+              <span
+                lang={showEnglish && english?.change_summary ? 'en' : undefined}
+                className="whitespace-pre-wrap"
+              >
+                {summary}
+              </span>
             </Fact>
           ) : null}
         </dl>
-        <div className="px-5 py-4">
-          <LegalPreview title={document.title} body={document.body ?? ''} />
+        <div className="flex flex-col gap-3 px-5 py-4">
+          {english?.title ? <LanguageToggle value={language} onChange={setLanguage} /> : null}
+          {showEnglish ? (
+            <LegalPreview title={english?.title ?? ''} body={english?.body ?? ''} lang="en" />
+          ) : (
+            <LegalPreview title={document.title} body={document.body ?? ''} />
+          )}
         </div>
       </div>
       <footer className="flex flex-wrap gap-2 border-t px-5 py-3">
@@ -75,7 +99,7 @@ export function DocumentSheet({
         className="w-[min(760px,100vw)] bg-background"
       >
         {document.data ? (
-          <DocumentBody document={document.data} onDraftFrom={onDraftFrom} />
+          <DocumentBody key={document.data.id} document={document.data} onDraftFrom={onDraftFrom} />
         ) : document.isError ? (
           <ErrorState error={document.error} onRetry={() => void document.refetch()} className="h-full" />
         ) : (

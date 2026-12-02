@@ -53,10 +53,12 @@ export function AcceptanceMeter({ accepted, activeUsers }: { accepted: number; a
 export function LegalPreview({
   title,
   body,
+  lang,
   className,
 }: {
   title: string
   body: string
+  lang?: string
   className?: string
 }) {
   const { t } = useTranslation()
@@ -66,7 +68,10 @@ export function LegalPreview({
       className={cn('flex flex-col gap-3 rounded-lg border bg-subtle p-4', className)}
     >
       <p className="text-label font-medium text-muted-foreground uppercase">{t('legal.preview.hint')}</p>
-      <div className="mx-auto flex w-full max-w-prose flex-col gap-3 rounded-md border bg-background p-4">
+      <div
+        lang={lang}
+        className="mx-auto flex w-full max-w-prose flex-col gap-3 rounded-md border bg-background p-4"
+      >
         <h3 className="text-panel font-semibold break-words">{title.trim() || t('legal.preview.noTitle')}</h3>
         {body.trim() ? (
           <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{bodyLines(body)}</p>

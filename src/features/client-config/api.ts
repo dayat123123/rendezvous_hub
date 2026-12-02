@@ -1,3 +1,5 @@
+import { saveTranslation } from '@/features/bilingual/api'
+import type { EnglishFields, EnglishRules } from '@/features/bilingual/types'
 import { fitImage } from '@/features/conversation/clipboard'
 import { toApiError } from '@/lib/errors'
 import { appEnv, rpc, supabase } from '@/lib/supabase'
@@ -56,6 +58,7 @@ function normalizeBanner(raw: AppBanner): AppBanner {
     audience: raw.audience ?? 'all',
     audience_days: raw.audience_days ?? 7,
     stats: raw.stats ?? emptyStats,
+    translations: raw.translations ?? {},
   }
 }
 
@@ -98,6 +101,8 @@ export const bannersApi = {
         p_notify: id === null && notify,
       }),
     ),
+  saveTranslation: async (id: string, fields: EnglishFields, rules: EnglishRules) =>
+    normalizeBanner(await saveTranslation<AppBanner>('banner', id, fields, rules)),
   remove: (id: string) => rpc<{ id: string; deleted: boolean }>('admin_delete_banner', { p_id: id }),
   noticePreview: (audience: BannerAudience, days: number) =>
     rpc<BannerNoticePreview>('admin_banner_notice_preview', { p_audience: audience, p_audience_days: days }),

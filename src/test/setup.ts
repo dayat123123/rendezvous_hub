@@ -4,7 +4,17 @@ import { afterEach, vi } from 'vitest'
 
 import { loadStrings } from '@/i18n'
 
-await loadStrings('platform', 'policy', 'moderation', 'labels', 'replies', 'help', 'trade', 'system')
+await loadStrings(
+  'platform',
+  'policy',
+  'moderation',
+  'labels',
+  'replies',
+  'help',
+  'trade',
+  'system',
+  'bilingual',
+)
 
 class ResizeObserverStub {
   observe() {}

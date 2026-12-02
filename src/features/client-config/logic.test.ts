@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { emptyEnglish, englishArgs, englishChanged, englishProblems } from '@/features/bilingual/logic'
+
 import {
   bannerDraft,
+  bannerEnglishRules,
   bannerProblems,
   compareVersions,
   featureRows,
@@ -165,5 +168,48 @@ describe('popup banner rules', () => {
     expect(schemeProblem(['rendezvous-olt'], ['http', 'https'], 5)).toBeUndefined()
     expect(linkProblem('rendezvous-olt://p/Ab12Cd34Ef', ['rendezvous-olt'])).toBeUndefined()
     expect(linkProblem('olt://promo', ['rendezvous-olt'])).toBe('scheme')
+  })
+})
+
+describe('bannerEnglishRules', () => {
+  const english = (patch: Partial<typeof emptyEnglish>) => ({ ...emptyEnglish, ...patch })
+
+  it('requires an English title and an English body only when the Indonesian body is filled', () => {
+    const plain = bannerEnglishRules({ body: '', cta_label: null, display: 'strip' })
+    expect(englishProblems(english({ title: 'Maintenance tonight' }), plain)).toEqual({})
+    const withBody = bannerEnglishRules({ body: 'Layanan berhenti 22.00', cta_label: null, display: 'strip' })
+    expect(englishProblems(english({ title: 'Maintenance tonight' }), withBody)).toEqual({ body: 'required' })
+    expect(englishProblems(english({ body: 'Service stops at 22.00' }), withBody)).toEqual({
+      title: 'required',
+    })
+  })
+
+  it('limits the English body like the Indonesian one for strips and popups', () => {
+    const strip = bannerEnglishRules({ body: 'Isi', cta_label: null, display: 'strip' })
+    const popup = bannerEnglishRules({ body: 'Isi', cta_label: null, display: 'popup' })
+    const long = english({ title: 'Promo', body: 'x'.repeat(301) })
+    expect(englishProblems(long, strip)).toEqual({ body: 'length' })
+    expect(englishProblems(long, popup)).toEqual({})
+    expect(englishProblems(english({ title: 'x'.repeat(121) }), strip)).toEqual({
+      title: 'length',
+      body: 'required',
+    })
+  })
+
+  it('asks for an English button label exactly when the Indonesian one is set', () => {
+    const withCta = bannerEnglishRules({ body: '', cta_label: 'Lihat promo', display: 'popup' })
+    expect(englishProblems(english({ title: 'Promo' }), withCta)).toEqual({ cta_label: 'required' })
+    expect(englishProblems(english({ title: 'Promo', cta_label: 'x'.repeat(25) }), withCta)).toEqual({
+      cta_label: 'length',
+    })
+    const withoutCta = bannerEnglishRules({ body: '', cta_label: null, display: 'popup' })
+    expect(englishProblems(english({ title: 'Promo', cta_label: 'See deal' }), withoutCta)).toEqual({})
+    expect(englishArgs(english({ title: 'Promo', cta_label: 'See deal' }), withoutCta).p_cta_label).toBeNull()
+  })
+
+  it('clears a stored English button label once the Indonesian one is removed', () => {
+    const stored = english({ title: 'Promo', cta_label: 'See deal' })
+    const withoutCta = bannerEnglishRules({ body: '', cta_label: '  ', display: 'popup' })
+    expect(englishChanged(stored, stored, withoutCta)).toBe(true)
   })
 })

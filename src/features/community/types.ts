@@ -1,3 +1,4 @@
+import type { ContentTranslations } from '@/features/bilingual/types'
 import type { PushState } from '@/features/push/types'
 
 export const communityPermissions = [
@@ -142,6 +143,7 @@ export type CommunityPost = {
   published_at: string | null
   error: string | null
   version: number
+  translations?: ContentTranslations
 }
 
 export type PostDraft = {
@@ -213,6 +215,7 @@ export type Campaign = {
   open_rate: number | null
   tap_rate: number | null
   version: number
+  translations?: ContentTranslations
 }
 
 export type CampaignDraft = {
@@ -306,8 +309,12 @@ export type CommunityOverview = {
 }
 
 export const MAX_POST_BODY = 2000
+export const CAMPAIGN_TITLE_MIN = 3
 export const CAMPAIGN_TITLE_MAX = 120
+export const CAMPAIGN_BODY_MIN = 3
 export const CAMPAIGN_BODY_MAX = 500
+export const ANNOUNCEMENT_TITLE_MIN = 3
+export const ANNOUNCEMENT_TITLE_MAX = 80
 export const MAX_POST_IMAGES = 4
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 

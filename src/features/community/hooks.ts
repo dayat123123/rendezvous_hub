@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect, useMemo, useState } from 'react'
 
 import { useAgent } from '@/features/auth/hooks'
+import type { EnglishFields } from '@/features/bilingual/types'
 import { pollFirstPage } from '@/lib/query-client'
 
 import { communityApi } from './api'
@@ -189,6 +190,16 @@ export const useDeletePost = () =>
 export const useSaveCampaign = () =>
   useCommunityMutation((args: { id: string | null; draft: CampaignDraft; version: number | null }) =>
     communityApi.saveCampaign(args.id, args.draft, args.version),
+  )
+
+export const useSaveCampaignTranslation = () =>
+  useCommunityMutation((args: { id: string; fields: EnglishFields }) =>
+    communityApi.saveCampaignTranslation(args.id, args.fields),
+  )
+
+export const useSavePostTranslation = () =>
+  useCommunityMutation((args: { id: string; fields: EnglishFields }) =>
+    communityApi.savePostTranslation(args.id, args.fields),
   )
 
 export const useSubmitCampaign = () =>

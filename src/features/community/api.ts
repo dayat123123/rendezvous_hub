@@ -1,3 +1,5 @@
+import { saveTranslation } from '@/features/bilingual/api'
+import type { EnglishFields } from '@/features/bilingual/types'
 import { fitImage } from '@/features/conversation/clipboard'
 import { imageSize } from '@/features/conversation/api'
 import { MAX_FILE_BYTES } from '@/features/conversation/types'
@@ -6,6 +8,7 @@ import { appEnv, rpc, supabase } from '@/lib/supabase'
 import { uuid } from '@/lib/utils'
 
 import { avatarPath } from './avatar-crop'
+import { announcementEnglishRules, campaignEnglishRules } from './logic'
 import type {
   Appeal,
   AlertStatus,
@@ -126,6 +129,8 @@ export const communityApi = {
     ),
   deletePost: async (id: string, reason: string) =>
     post(await rpc<CommunityPost>('community_delete_post', { p_id: id, p_reason: reason })),
+  savePostTranslation: async (id: string, fields: EnglishFields) =>
+    post(await saveTranslation<CommunityPost>('announcement', id, fields, announcementEnglishRules)),
 
   campaigns: () => rpc<Campaign[]>('community_campaigns', { p_status: null }),
   audienceSize: (query: AudienceQuery) =>
@@ -163,6 +168,8 @@ export const communityApi = {
     }),
   cancelCampaign: (id: string, version: number) =>
     rpc<Campaign>('community_cancel_campaign', { p_id: id, p_version: version }),
+  saveCampaignTranslation: (id: string, fields: EnglishFields) =>
+    saveTranslation<Campaign>('campaign', id, fields, campaignEnglishRules),
 
   reports: (status: ReportStatus) =>
     rpc<ReportRow[]>('community_reports', { p_status: status, p_limit: 200 }),

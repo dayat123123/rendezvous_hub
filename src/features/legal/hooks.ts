@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import type { EnglishFields } from '@/features/bilingual/types'
+
 import { legalApi } from './api'
 import type { DraftInput, LegalDocument, LegalDraft, LegalKind, LegalOverview } from './types'
 
@@ -46,6 +48,18 @@ export function useSaveDraft() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: DraftInput) => legalApi.save(input),
+    onSuccess: (draft) => {
+      client.setQueryData(legalKeys.draft(draft.id), draft)
+      void client.invalidateQueries({ queryKey: legalKeys.overview })
+    },
+  })
+}
+
+export function useSaveDraftTranslation() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, fields }: { id: string; fields: EnglishFields }) =>
+      legalApi.saveTranslation(id, fields),
     onSuccess: (draft) => {
       client.setQueryData(legalKeys.draft(draft.id), draft)
       void client.invalidateQueries({ queryKey: legalKeys.overview })

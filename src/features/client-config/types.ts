@@ -1,3 +1,4 @@
+import type { ContentTranslations } from '@/features/bilingual/types'
 import type { StaffRef } from '@/features/community/types'
 
 export const appPlatforms = ['android', 'ios', 'web', 'windows', 'macos', 'linux'] as const
@@ -161,6 +162,7 @@ export type AppBanner = {
   priority: number
   status: BannerStatus
   stats: BannerStats
+  translations?: ContentTranslations
   created_by: StaffRef
   updated_by: StaffRef
   created_at: string

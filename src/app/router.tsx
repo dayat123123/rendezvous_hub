@@ -145,7 +145,11 @@ const featuresCampaignsRoute = createRoute({
     if (moved) throw redirect({ to: '/community', search: { tab: moved }, replace: true })
   },
   component: lazyRouteComponent(
-    withStrings(() => import('@/features/features-campaigns/components/features-campaigns-page'), 'platform'),
+    withStrings(
+      () => import('@/features/features-campaigns/components/features-campaigns-page'),
+      'platform',
+      'bilingual',
+    ),
     'FeaturesCampaignsPage',
   ),
 })
@@ -254,7 +258,7 @@ const complianceLegalRoute = createRoute({
   path: '/compliance/legal',
   beforeLoad: complianceOnly,
   component: lazyRouteComponent(
-    withStrings(() => import('@/features/legal/components/legal-page'), 'moderation'),
+    withStrings(() => import('@/features/legal/components/legal-page'), 'moderation', 'bilingual'),
     'LegalPage',
   ),
 })
@@ -373,7 +377,7 @@ const communityRoute = createRoute({
       throw redirect({ to: '/community', search: { tab: 'research' }, replace: true })
   },
   component: lazyRouteComponent(
-    withStrings(() => import('@/features/community/components/community-page'), 'moderation'),
+    withStrings(() => import('@/features/community/components/community-page'), 'moderation', 'bilingual'),
     'CommunityPage',
   ),
 })

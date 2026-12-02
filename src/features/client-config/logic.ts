@@ -1,3 +1,4 @@
+import type { EnglishRules } from '@/features/bilingual/types'
 import type { CropFrame } from '@/features/community/avatar-crop'
 import { formatNumber } from '@/lib/time'
 
@@ -12,6 +13,7 @@ import {
   KILL_REASON_MIN,
   knownFlags,
   type AppBanner,
+  type BannerDisplay,
   type BannerDraft,
   type BannerRatio,
   type FeatureFlag,
@@ -124,6 +126,19 @@ export function bannerProblems(
     if (Date.parse(draft.ends_at) <= Date.parse(start)) problems.ends = 'order'
   }
   return problems
+}
+
+export function bannerEnglishRules(source: {
+  body: string
+  cta_label: string | null
+  display: BannerDisplay
+}): EnglishRules {
+  return {
+    title: { min: 1, max: BANNER_TITLE_MAX },
+    body: { min: source.body.trim() === '' ? 0 : 1, max: bannerBodyMax(source.display) },
+    cta_label: source.cta_label?.trim() ? { min: 1, max: BANNER_CTA_MAX } : null,
+    change_summary: null,
+  }
 }
 
 export function bannerDraft(banner: AppBanner | null): BannerDraft {

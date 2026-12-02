@@ -5,6 +5,8 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { EnglishBadge } from '@/features/bilingual/components'
+import { hasEnglish } from '@/features/bilingual/logic'
 import { Confirm } from '@/features/nasabah/components/confirm'
 import { QueryContent, SectionFrame, SettingsCard } from '@/features/settings/components/settings-ui'
 import { ToneBadge } from '@/features/system/components/system-ui'
@@ -98,6 +100,7 @@ function BannersTable({ banners }: { banners: AppBanner[] }) {
                       {t(`platform.banners.displays.${banner.display}`)}
                     </ToneBadge>
                     {banner.title}
+                    {hasEnglish(banner.translations) ? <EnglishBadge /> : null}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {[

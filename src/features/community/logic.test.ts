@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { emptyEnglish, englishArgs, englishProblems } from '@/features/bilingual/logic'
+
 import {
+  announcementEnglishRules,
+  campaignEnglishRules,
   canCancel,
   canEdit,
   canReview,
@@ -165,5 +169,41 @@ describe('campaign segments', () => {
     expect(segmentProblem(segmentQuery({ ...input, audience: 'inactive', days: '' }))).toBe('days')
     expect(segmentProblem(segmentQuery({ ...input, audience: 'platform' }))).toBe('platform')
     expect(segmentProblem(segmentQuery({ ...input, audience: 'followers' }))).toBe('account')
+  })
+})
+
+describe('English versions of official content', () => {
+  const english = (patch: Partial<typeof emptyEnglish>) => ({ ...emptyEnglish, ...patch })
+
+  it('needs both an English title and body for a notification', () => {
+    expect(englishProblems(emptyEnglish, campaignEnglishRules)).toEqual({})
+    expect(englishProblems(english({ title: 'Weekly research' }), campaignEnglishRules)).toEqual({
+      body: 'required',
+    })
+    expect(englishProblems(english({ title: 'Hi', body: 'x'.repeat(501) }), campaignEnglishRules)).toEqual({
+      title: 'length',
+      body: 'length',
+    })
+    expect(
+      englishProblems(english({ title: 'Weekly research', body: 'Out now' }), campaignEnglishRules),
+    ).toEqual({})
+  })
+
+  it('translates only the title of an announcement', () => {
+    expect(englishProblems(english({ title: 'Ok' }), announcementEnglishRules)).toEqual({ title: 'length' })
+    expect(englishProblems(english({ title: 'x'.repeat(81) }), announcementEnglishRules)).toEqual({
+      title: 'length',
+    })
+    expect(
+      englishProblems(english({ title: 'Market holiday', body: 'ignored' }), announcementEnglishRules),
+    ).toEqual({})
+    expect(
+      englishArgs(english({ title: 'Market holiday', body: 'ignored' }), announcementEnglishRules),
+    ).toEqual({
+      p_title: 'Market holiday',
+      p_body: null,
+      p_cta_label: null,
+      p_change_summary: null,
+    })
   })
 })
