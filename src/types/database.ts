@@ -94,6 +94,7 @@ export type Database = {
         Returns: Json
       }
       admin_holidays: { Args: { p_year: number }; Returns: Json }
+      admin_import_holidays: { Args: { p_rows: Json }; Returns: Json }
       admin_incidents: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_options: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_policy_four_eyes: {

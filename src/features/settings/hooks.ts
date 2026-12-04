@@ -91,6 +91,18 @@ export function useHolidays(year: number) {
   return useQuery({ queryKey: settingsKeys.holidays(year), queryFn: () => settingsApi.holidays(year) })
 }
 
+export function useImportHolidays() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (rows: Holiday[]) => settingsApi.importHolidays(rows),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ['admin', 'holidays'] }),
+        client.invalidateQueries({ queryKey: settingsKeys.holidayNotice }),
+      ]),
+  })
+}
+
 export function useHolidayNotice() {
   return useQuery({ queryKey: settingsKeys.holidayNotice, queryFn: settingsApi.holidayNotice })
 }
@@ -242,7 +254,10 @@ export function useSaveHoliday(year: number) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (holiday: Holiday) => settingsApi.saveHoliday(holiday),
-    onSuccess: (holidays) => client.setQueryData(settingsKeys.holidays(year), holidays),
+    onSuccess: (holidays) => {
+      client.setQueryData(settingsKeys.holidays(year), holidays)
+      void client.invalidateQueries({ queryKey: settingsKeys.holidayNotice })
+    },
   })
 }
 
@@ -250,7 +265,10 @@ export function useDeleteHoliday(year: number) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (day: string) => settingsApi.deleteHoliday(day),
-    onSuccess: (holidays) => client.setQueryData(settingsKeys.holidays(year), holidays),
+    onSuccess: (holidays) => {
+      client.setQueryData(settingsKeys.holidays(year), holidays)
+      void client.invalidateQueries({ queryKey: settingsKeys.holidayNotice })
+    },
     onError: (error) => toast.error(errorText(error)),
   })
 }
