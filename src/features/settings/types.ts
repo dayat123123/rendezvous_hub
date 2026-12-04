@@ -136,6 +136,41 @@ export type SettingEntry = {
 
 export type SavedSetting = Pick<SettingEntry, 'key' | 'value' | 'version' | 'updated_at'>
 
+export const noticeLanguages = ['id', 'en'] as const
+export type NoticeLanguage = (typeof noticeLanguages)[number]
+
+export type HolidayNoticeConfig = {
+  enabled: boolean
+  push_time: string
+  title: Record<NoticeLanguage, string>
+  body: Record<NoticeLanguage, string>
+}
+
+export type HolidayNoticeVars = { libur: string; tanggal: string; buka: string }
+
+export type HolidayNoticeNext = {
+  start_day: string
+  last_day: string
+  reopen_day: string
+  push_day: string | null
+  push_at: string | null
+  names: string[]
+  sent: boolean
+  vars: Record<NoticeLanguage, HolidayNoticeVars>
+}
+
+export type HolidayNoticeRecent = {
+  start_day: string
+  last_day: string
+  reopen_day: string
+  names: string[]
+  created_at: string
+  status: string | null
+  recipients: number
+}
+
+export type HolidayNoticeOverview = { next: HolidayNoticeNext | null; recent: HolidayNoticeRecent[] }
+
 export const holidayKinds = ['national', 'collective_leave', 'exchange'] as const
 export type HolidayKind = (typeof holidayKinds)[number]
 
