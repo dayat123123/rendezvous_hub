@@ -1,6 +1,15 @@
-import { ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DownloadIcon,
+  LoaderCircleIcon,
+  PlusIcon,
+  Trash2Icon,
+  UploadIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { TimeInput } from '@/components/time-input'
 import { Button } from '@/components/ui/button'
@@ -28,9 +37,12 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { errorText } from '@/lib/error-text'
+import { saveWorkbook } from '@/lib/spreadsheet'
 import { formatDay, todayInJakarta } from '@/lib/time'
 import { cn } from '@/lib/utils'
 
+import { holidaySheet } from '../holiday-import'
 import {
   findSetting,
   useDeleteHoliday,
@@ -41,6 +53,8 @@ import {
 } from '../hooks'
 import { hoursValue, readHours, validDay, weekdays, type DayHours } from '../logic'
 import { holidayKinds, type Holiday, type HolidayKind, type SettingEntry } from '../types'
+import { useHolidayHeader } from './holiday-header'
+import { HolidayImportDialog } from './holiday-import-dialog'
 import { HolidayNoticeCard } from './holiday-notice-card'
 import { ChangedBy, FieldMessage, FormError, QueryContent, SectionFrame, SettingsCard } from './settings-ui'
 import { TradingSessionsCard } from './trading-sessions-card'
@@ -199,7 +213,17 @@ function Holidays() {
   const holidays = useHolidays(year)
   const remove = useDeleteHoliday(year)
   const [adding, setAdding] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [deleting, setDeleting] = useState<Holiday | null>(null)
+  const header = useHolidayHeader()
+  const exportYear = () =>
+    void saveWorkbook(`hari-libur-${year}.xlsx`, [
+      {
+        sheet: t('system.holidayImport.templateSheet'),
+        data: holidaySheet(holidays.data ?? [], header, (kind) => t(`settings.holidayKinds.${kind}`)),
+        widths: [14, 44, 18],
+      },
+    ]).catch((error: unknown) => toast.error(errorText(error)))
   return (
     <SettingsCard title={t('settings.holidaysTitle', { year })} subtitle={t('settings.holidaysHint')}>
       <div className="flex flex-wrap items-center gap-2">
@@ -220,10 +244,25 @@ function Holidays() {
         >
           <ChevronRightIcon />
         </Button>
-        <Button variant="outline" size="sm" className="ml-auto" onClick={() => setAdding(true)}>
-          <PlusIcon />
-          {t('settings.addHoliday')}
-        </Button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!holidays.data || holidays.data.length === 0}
+            onClick={exportYear}
+          >
+            <DownloadIcon />
+            {t('system.holidayImport.export')}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setImporting(true)}>
+            <UploadIcon />
+            {t('system.holidayImport.open')}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+            <PlusIcon />
+            {t('settings.addHoliday')}
+          </Button>
+        </div>
       </div>
       <QueryContent query={holidays}>
         {(items) =>
@@ -276,6 +315,7 @@ function Holidays() {
         }
       </QueryContent>
       {adding ? <HolidayDialog year={year} onClose={() => setAdding(false)} /> : null}
+      <HolidayImportDialog open={importing} onClose={() => setImporting(false)} />
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent className="sm:max-w-md">
           <AlertDialogTitle>{t('settings.deleteHolidayTitle')}</AlertDialogTitle>

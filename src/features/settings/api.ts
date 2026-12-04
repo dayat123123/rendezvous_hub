@@ -140,6 +140,10 @@ export const settingsApi = {
     rpc<AdminAttachmentPolicy>('admin_set_attachment_policy', { p_policy: policy as unknown as Json }),
   holidays: (year: number) => rpc<Holiday[]>('admin_holidays', { p_year: year }),
   holidayNotice: () => rpc<HolidayNoticeOverview>('holiday_notice_overview'),
+  importHolidays: (rows: Holiday[]) =>
+    rpc<{ added: number; updated: number; unchanged: number }>('admin_import_holidays', {
+      p_rows: rows as unknown as Json,
+    }),
   saveHoliday: (holiday: Holiday) =>
     rpc<Holiday[]>('admin_save_holiday', { p_day: holiday.day, p_name: holiday.name, p_kind: holiday.kind }),
   deleteHoliday: (day: string) => rpc<Holiday[]>('admin_delete_holiday', { p_day: day }),

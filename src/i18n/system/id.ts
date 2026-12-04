@@ -12,6 +12,51 @@ export const system = {
     invalid: 'Format HH:MM, jam mulai sebelum jam selesai, dan sesi berurutan tanpa bertumpuk',
     save: 'Simpan sesi perdagangan',
   },
+  holidayImport: {
+    open: 'Impor',
+    export: 'Ekspor',
+    title: 'Impor hari libur',
+    hint: 'Unggah file Excel (.xlsx) atau CSV dengan kolom Tanggal, Nama hari libur, dan Jenis. Tanggal yang sudah ada diperbarui, tanggal baru ditambahkan, maksimal {{max}} baris.',
+    chooseFile: 'Pilih file',
+    chooseAnother: 'Pilih file lain',
+    template: 'Unduh template',
+    fileLabel: 'File: {{name}}',
+    templateSheet: 'Hari libur',
+    guideSheet: 'Petunjuk',
+    guide1: 'Isi lembar "Hari libur" mulai baris 2. Baris 1 adalah judul kolom, jangan dihapus.',
+    guide2: 'Tanggal: sel tanggal Excel, atau teks DD/MM/YYYY (25/12/2026) atau YYYY-MM-DD (2026-12-25).',
+    guide3:
+      'Nama hari libur: 2–120 karakter, contoh "Kelahiran Yesus Kristus" atau "Cuti bersama Idulfitri 1448 H".',
+    guide4:
+      'Jenis: Libur nasional, Cuti bersama, atau Libur bursa. Libur nasional dan cuti bersama menutup layanan CS; ketiganya menutup bursa.',
+    guide5:
+      'Sumber: SKB 3 Menteri untuk libur nasional dan cuti bersama, kalender BEI untuk libur bursa. Tanggal yang sudah ada di Hub akan diperbarui nama dan jenisnya.',
+    guide6:
+      'Maksimal {{max}} baris per file. Baris yang tidak valid ditampilkan di pratinjau dan tidak ikut disimpan.',
+    colLine: 'Baris',
+    colDay: 'Tanggal',
+    colStatus: 'Status',
+    status: {
+      new: 'Baru',
+      update: 'Diperbarui',
+      same: 'Tidak berubah',
+      duplicate: 'Ganda',
+      invalid: 'Tidak valid',
+    },
+    problems: {
+      day: 'tanggal tidak dikenali',
+      name: 'nama 2–120 karakter',
+      kind: 'jenis harus Libur nasional, Cuti bersama, atau Libur bursa',
+      conflict: 'tanggal sama dengan nama atau jenis berbeda',
+    },
+    updateFrom: 'sebelumnya {{name}} ({{kind}})',
+    tooMany: 'File berisi lebih dari {{max}} baris. Pecah menjadi beberapa file.',
+    nothing: 'Tidak ada hari libur baru atau perubahan untuk disimpan.',
+    skipInvalid: 'Baris yang tidak valid dilewati; baris lain tetap disimpan.',
+    importAction_one: 'Simpan {{count}} hari libur',
+    importAction_other: 'Simpan {{count}} hari libur',
+    imported: '{{added}} hari libur ditambahkan, {{updated}} diperbarui.',
+  },
   holidayNotice: {
     title: 'Pemberitahuan libur bursa ke nasabah',
     subtitle:
