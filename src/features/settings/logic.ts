@@ -40,6 +40,54 @@ export function hoursValue(days: Record<number, DayHours>): Record<string, [stri
   )
 }
 
+export type TradingSession = { opens: string; closes: string }
+
+export const MAX_SESSIONS_PER_DAY = 3
+
+const sessionTimePattern = /^([01]\d|2[0-3]):[0-5]\d$/
+
+function readSession(value: unknown): TradingSession | null {
+  return Array.isArray(value) &&
+    value.length === 2 &&
+    typeof value[0] === 'string' &&
+    typeof value[1] === 'string'
+    ? { opens: value[0], closes: value[1] }
+    : null
+}
+
+export function readSessions(value: unknown): Record<number, TradingSession[]> {
+  const source = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  return Object.fromEntries(
+    weekdays.map((day) => {
+      const list = source[String(day)]
+      const sessions = Array.isArray(list)
+        ? list.map(readSession).filter((item): item is TradingSession => item !== null)
+        : []
+      return [day, sessions]
+    }),
+  )
+}
+
+export function validSessions(sessions: TradingSession[]) {
+  if (sessions.length > MAX_SESSIONS_PER_DAY) return false
+  return sessions.every((session, index) => {
+    const opens = session.opens.trim()
+    const closes = session.closes.trim()
+    if (!sessionTimePattern.test(opens) || !sessionTimePattern.test(closes) || opens >= closes) return false
+    const previous = sessions[index - 1]
+    return previous === undefined || opens >= previous.closes.trim()
+  })
+}
+
+export function sessionsValue(days: Record<number, TradingSession[]>): Record<string, [string, string][]> {
+  return Object.fromEntries(
+    weekdays.map((day) => [
+      String(day),
+      (days[day] ?? []).map((session): [string, string] => [session.opens.trim(), session.closes.trim()]),
+    ]),
+  )
+}
+
 export function placeholders(texts: string[]) {
   return [...new Set(texts.flatMap((text) => text.match(/\{[a-z_]+\}/g) ?? []))]
 }

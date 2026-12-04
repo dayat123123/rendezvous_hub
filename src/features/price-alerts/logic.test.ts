@@ -20,6 +20,7 @@ describe('normalizeOverview', () => {
       last_batch_at: null,
       last_as_of: null,
       market_open: false,
+      market: { state: 'closed', closes_at: null, next_open_at: null },
       stale: false,
       stocks_today: 0,
       today: { batches: 0, rows: 0, accepted: 0, invalid: 0, ignored: 0, triggered: 0, voided: 0 },
@@ -35,7 +36,8 @@ describe('normalizeOverview', () => {
       data: {
         last_batch_at: '2026-12-01T03:00:00Z',
         last_as_of: '2026-12-01T02:59:55Z',
-        market_open: true,
+        market_open: false,
+        market: { state: 'break', closes_at: null, next_open_at: '2026-12-04T07:00:00Z' },
         stale: true,
         stocks_today: 812,
         today: { batches: 4 } as never,
@@ -45,10 +47,20 @@ describe('normalizeOverview', () => {
     })
     expect(overview.config.expiry_days).toEqual([7, 90])
     expect(overview.data.stale).toBe(true)
+    expect(overview.data.market).toEqual({
+      state: 'break',
+      closes_at: null,
+      next_open_at: '2026-12-04T07:00:00Z',
+    })
     expect(overview.data.today.batches).toBe(4)
     expect(overview.data.today.rows).toBe(0)
     expect(overview.kinds.price_above).toBe(3)
     expect(overview.top_stocks).toEqual([{ code: 'BBCA', alerts: 5, users: 4 }])
+  })
+
+  it('falls back to market_open when an older server sends no market state', () => {
+    const overview = normalizeOverview({ data: { market_open: true } as never })
+    expect(overview.data.market.state).toBe('open')
   })
 })
 

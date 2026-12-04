@@ -10,9 +10,11 @@ import {
   MAX_STOCKS_RANGE,
   RETENTION_DAYS_RANGE,
   STALE_MINUTES_RANGE,
+  marketStates,
   priceAlertExpiryOptions,
   priceAlertKinds,
   type Ago,
+  type MarketState,
   type PriceAlertKind,
   type PriceAlertStock,
   type PriceAlertsConfig,
@@ -69,6 +71,7 @@ function normalizeStock(raw: Partial<PriceAlertStock>): PriceAlertStock {
 
 export function normalizeOverview(raw: Partial<PriceAlertsOverview> | null): PriceAlertsOverview {
   const data = record(raw?.data)
+  const market = record(data.market)
   const today = record(data.today)
   const counts = record(raw?.counts)
   const kinds = record(raw?.kinds)
@@ -79,6 +82,15 @@ export function normalizeOverview(raw: Partial<PriceAlertsOverview> | null): Pri
       last_batch_at: text(data.last_batch_at),
       last_as_of: text(data.last_as_of),
       market_open: data.market_open === true,
+      market: {
+        state: marketStates.includes(market.state as MarketState)
+          ? (market.state as MarketState)
+          : data.market_open === true
+            ? 'open'
+            : 'closed',
+        closes_at: text(market.closes_at),
+        next_open_at: text(market.next_open_at),
+      },
       stale: data.stale === true,
       stocks_today: num(data.stocks_today),
       today: {

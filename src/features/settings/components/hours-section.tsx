@@ -1,5 +1,3 @@
-import { format as formatLocal } from 'date-fns'
-import { enUS, id as idLocale } from 'date-fns/locale'
 import { ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -43,10 +41,8 @@ import {
 import { hoursValue, readHours, validDay, weekdays, type DayHours } from '../logic'
 import { holidayKinds, type Holiday, type HolidayKind, type SettingEntry } from '../types'
 import { ChangedBy, FieldMessage, FormError, QueryContent, SectionFrame, SettingsCard } from './settings-ui'
-
-function weekdayName(day: number, language: string) {
-  return formatLocal(new Date(2024, 0, day), 'EEEE', { locale: language === 'en' ? enUS : idLocale })
-}
+import { TradingSessionsCard } from './trading-sessions-card'
+import { weekdayName } from './weekday-name'
 
 function ServiceHours({ entry }: { entry: SettingEntry }) {
   const { t, i18n } = useTranslation()
@@ -322,7 +318,13 @@ export function HoursSection() {
       <QueryContent query={settings}>
         {(items) => {
           const entry = findSetting(items, 'service.hours')
-          return entry ? <ServiceHours key={entry.version} entry={entry} /> : null
+          const sessions = findSetting(items, 'market.sessions')
+          return (
+            <>
+              {entry ? <ServiceHours key={entry.version} entry={entry} /> : null}
+              {sessions ? <TradingSessionsCard key={sessions.version} entry={sessions} /> : null}
+            </>
+          )
         }}
       </QueryContent>
       <Holidays />

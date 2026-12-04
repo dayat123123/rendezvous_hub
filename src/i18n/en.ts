@@ -604,7 +604,7 @@ export const en: Translation = {
     topics: 'Topics',
     quickReplies: 'Quick replies',
     ticketLabels: 'Ticket labels',
-    hours: 'Service hours & holidays',
+    hours: 'Service hours, market & holidays',
     messages: 'Automatic messages',
     attachments: 'CS chat attachments',
     attachmentsDescription:

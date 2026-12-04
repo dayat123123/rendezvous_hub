@@ -1,4 +1,17 @@
 export const system = {
+  marketSessions: {
+    title: 'Sesi perdagangan bursa (WIB)',
+    subtitle:
+      'Dipakai untuk memantau kiriman harga intraday dan order dari OLT. Saat istirahat, di luar sesi, dan pada hari libur di bawah, Kesehatan sistem tidak memberi peringatan data berhenti.',
+    noSession: 'Tidak ada sesi',
+    session: 'Sesi {{number}}',
+    opensAt: 'mulai',
+    closesAt: 'selesai',
+    add: 'Tambah sesi',
+    remove: 'Hapus sesi {{number}}',
+    invalid: 'Format HH:MM, jam mulai sebelum jam selesai, dan sesi berurutan tanpa bertumpuk',
+    save: 'Simpan sesi perdagangan',
+  },
   map: {
     title: 'Peta layanan',
     subtitle: 'Semua container di server ini dan statusnya, diperbarui otomatis setiap beberapa detik.',
