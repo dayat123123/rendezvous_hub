@@ -2900,6 +2900,7 @@ export const en: Translation = {
     tabs: {
       map: 'Service map',
       status: 'Status',
+      database: 'Database',
       healer: 'Auto restart',
       backup: 'Backup',
       alerts: 'Alerts',

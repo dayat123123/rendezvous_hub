@@ -1,4 +1,4 @@
-export const systemTabs = ['map', 'status', 'healer', 'backup', 'alerts'] as const
+export const systemTabs = ['map', 'status', 'database', 'healer', 'backup', 'alerts'] as const
 export type SystemTab = (typeof systemTabs)[number]
 
 export const healthTabs: readonly SystemTab[] = systemTabs.filter(
@@ -382,4 +382,49 @@ export type SystemNodes = {
   probes: NodeProbe[]
   restarts: NodeRestarts[]
   versions: Record<string, string>
+}
+
+export type DatabaseTable = {
+  schema: string
+  name: string
+  total_bytes: number
+  table_bytes: number
+  index_bytes: number
+  rows: number
+  growth_7d_bytes: number | null
+  growth_30d_bytes: number | null
+  rows_growth_7d: number | null
+  dead_rows: number | null
+  last_autovacuum: string | null
+}
+
+export type DatabaseCapacity = {
+  captured_at: string | null
+  database: { size_bytes: number; growth_7d_bytes: number | null; growth_30d_bytes: number | null }
+  history: { day: string; bytes: number }[]
+  tables: DatabaseTable[]
+  thresholds: { rows_warn: number; table_growth_7d_bytes: number }
+}
+
+export const querySorts = ['total', 'mean', 'calls', 'rows'] as const
+export type QuerySort = (typeof querySorts)[number]
+
+export type QueryStat = {
+  query_id: string
+  query: string
+  role: string | null
+  calls: number
+  total_ms: number
+  mean_ms: number
+  max_ms: number
+  rows: number
+  share: number | null
+  cache_hit_ratio: number | null
+}
+
+export type QueryStats = {
+  available: boolean
+  stats_since: string | null
+  total_exec_ms: number
+  queries: QueryStat[]
 }
