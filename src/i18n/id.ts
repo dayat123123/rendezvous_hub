@@ -2912,6 +2912,7 @@ export const id = {
     tabs: {
       map: 'Peta layanan',
       status: 'Status',
+      database: 'Database',
       healer: 'Restart otomatis',
       backup: 'Backup',
       alerts: 'Alert',

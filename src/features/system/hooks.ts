@@ -11,6 +11,7 @@ import type {
   BackupScheduleInput,
   BackupTargetInput,
   EmailInput,
+  QuerySort,
   TelegramInput,
 } from './types'
 
@@ -21,6 +22,34 @@ export const systemKeys = {
   healer: ['system', 'healer'] as const,
   nodes: ['system', 'nodes'] as const,
   channels: ['system', 'channels'] as const,
+  capacity: ['system', 'capacity'] as const,
+  queries: (sort: QuerySort) => ['system', 'queries', sort] as const,
+}
+
+export function useDatabaseCapacity() {
+  return useQuery({
+    queryKey: systemKeys.capacity,
+    queryFn: systemApi.capacity,
+    refetchInterval: 300_000,
+    staleTime: 60_000,
+  })
+}
+
+export function useQueryStats(sort: QuerySort) {
+  return useQuery({
+    queryKey: systemKeys.queries(sort),
+    queryFn: () => systemApi.queries(sort),
+    refetchInterval: 60_000,
+    staleTime: 15_000,
+  })
+}
+
+export function useResetQueryStats() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => systemApi.resetQueries(),
+    onSettled: () => void client.invalidateQueries({ queryKey: ['system', 'queries'] }),
+  })
 }
 
 export function useSystemHealth() {

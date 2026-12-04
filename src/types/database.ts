@@ -827,6 +827,9 @@ export type Database = {
         Returns: Json
       }
       customer_history: { Args: { p_customer_id: string }; Returns: Json }
+      database_capacity: { Args: Record<PropertyKey, never>; Returns: Json }
+      database_queries: { Args: { p_limit?: number; p_sort?: string }; Returns: Json }
+      database_queries_reset: { Args: Record<PropertyKey, never>; Returns: Json }
       delete_my_quick_reply: { Args: { p_id: string }; Returns: Json }
       evidence_detail: { Args: { p_id: string }; Returns: Json }
       evidence_export: {

@@ -10,6 +10,7 @@ import { SystemTabs } from './system-page'
 
 vi.mock('./map-tab', () => ({ MapTab: () => <p>map-tab</p> }))
 vi.mock('./status-tab', () => ({ StatusTab: () => <p>status-tab</p> }))
+vi.mock('./database-tab', () => ({ DatabaseTab: () => <p>database-tab</p> }))
 vi.mock('./healer-tab', () => ({ HealerTab: () => <p>healer-tab</p> }))
 vi.mock('./backup-tab', () => ({ BackupTab: () => <p>backup-tab</p> }))
 vi.mock('./alerts-tab', () => ({ AlertsTab: () => <p>alerts-tab</p> }))
@@ -26,6 +27,7 @@ describe('SystemTabs', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Peta layanan',
       'Status',
+      'Database',
       'Restart otomatis',
       'Backup',
       'Alert',

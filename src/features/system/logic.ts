@@ -1,4 +1,5 @@
 import type { WaitTone } from '@/lib/sla'
+import { formatBytes } from '@/lib/time'
 
 import type {
   AlertChannels,
@@ -8,6 +9,8 @@ import type {
   BackupScheduleInput,
   BackupTargetInput,
   BackupTargetKind,
+  DatabaseCapacity,
+  DatabaseTable,
   EmailInput,
   HealerEvent,
   HealerState,
@@ -353,3 +356,23 @@ const outcomeTones: Record<HealerOutcome, WaitTone | 'neutral'> = {
 }
 
 export const outcomeTone = (outcome: HealerOutcome) => outcomeTones[outcome]
+
+export function signedBytes(bytes: number | null | undefined) {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) return '–'
+  if (bytes === 0) return formatBytes(0)
+  return `${bytes > 0 ? '+' : '−'}${formatBytes(Math.abs(bytes))}`
+}
+
+export function historyMegabytes(history: DatabaseCapacity['history']) {
+  return history.map((point) => ({ day: point.day, megabytes: Math.round(point.bytes / 1048576) }))
+}
+
+export function tableFlags(
+  table: Pick<DatabaseTable, 'rows' | 'growth_7d_bytes'>,
+  thresholds: DatabaseCapacity['thresholds'],
+) {
+  return {
+    large: table.rows >= thresholds.rows_warn,
+    fast: (table.growth_7d_bytes ?? 0) >= thresholds.table_growth_7d_bytes,
+  }
+}

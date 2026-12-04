@@ -8,9 +8,12 @@ import type {
   BackupRequestKind,
   BackupScheduleInput,
   BackupTargetInput,
+  DatabaseCapacity,
   EmailInput,
   HealerOverview,
   HealthBadge,
+  QuerySort,
+  QueryStats,
   SystemHealth,
   SystemNodes,
   TelegramInput,
@@ -112,4 +115,16 @@ export const systemApi = {
       p_password: input.password,
     }),
   sendTest: (channel: AlertChannel) => rpc<AlertChannels>('alert_send_test', { p_channel: channel }),
+  capacity: async (): Promise<DatabaseCapacity> => {
+    const raw = await rpc<DatabaseCapacity>('database_capacity')
+    return { ...raw, history: raw.history ?? [], tables: raw.tables ?? [] }
+  },
+  queries: async (sort: QuerySort): Promise<QueryStats> => {
+    const raw = await rpc<QueryStats>('database_queries', { p_sort: sort, p_limit: 20 })
+    return { ...raw, queries: raw.queries ?? [] }
+  },
+  resetQueries: async (): Promise<QueryStats> => {
+    const raw = await rpc<QueryStats>('database_queries_reset')
+    return { ...raw, queries: raw.queries ?? [] }
+  },
 }

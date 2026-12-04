@@ -22,6 +22,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 
 vi.mock('@/features/system/components/map-tab', () => ({ MapTab: () => <p>map-tab</p> }))
 vi.mock('@/features/system/components/status-tab', () => ({ StatusTab: () => <p>status-tab</p> }))
+vi.mock('@/features/system/components/database-tab', () => ({ DatabaseTab: () => <p>database-tab</p> }))
 vi.mock('@/features/system/components/healer-tab', () => ({ HealerTab: () => <p>healer-tab</p> }))
 vi.mock('@/features/system/components/backup-tab', () => ({ BackupTab: () => <p>backup-tab</p> }))
 vi.mock('@/features/system/components/alerts-tab', () => ({ AlertsTab: () => <p>alerts-tab</p> }))
@@ -39,6 +40,7 @@ describe('SystemHealthSection', () => {
     expect((await screen.findAllByRole('tab')).map((tab) => tab.textContent)).toEqual([
       'Peta layanan',
       'Status',
+      'Database',
       'Restart otomatis',
     ])
     expect(screen.getByText('map-tab')).toBeVisible()
