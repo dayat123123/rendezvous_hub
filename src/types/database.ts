@@ -910,6 +910,7 @@ export type Database = {
       }
       healer_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       health_acknowledge: { Args: { p_alert_id: number }; Returns: undefined }
+      holiday_notice_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       ideas_list: {
         Args: { p_cursor?: string; p_limit?: number; p_status?: string; p_stock?: string }
         Returns: Json

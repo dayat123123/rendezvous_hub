@@ -2,8 +2,8 @@ import { LoaderCircleIcon, PlusIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { TimeInput } from '@/components/time-input'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 
 import { useSaveSettings } from '../hooks'
 import {
@@ -65,26 +65,18 @@ export function TradingSessionsCard({ entry }: { entry: SettingEntry }) {
                   )
                 return (
                   <div key={index} className="flex items-center gap-1.5">
-                    <Input
+                    <TimeInput
                       aria-label={`${name} ${label} ${t('system.marketSessions.opensAt')}`}
-                      className="tabular w-20 text-center"
-                      inputMode="numeric"
-                      maxLength={5}
-                      placeholder="HH:MM"
                       value={session.opens}
                       aria-invalid={invalid ? true : undefined}
-                      onChange={(event) => update({ opens: event.target.value })}
+                      onValueChange={(opens) => update({ opens })}
                     />
                     <span aria-hidden="true">–</span>
-                    <Input
+                    <TimeInput
                       aria-label={`${name} ${label} ${t('system.marketSessions.closesAt')}`}
-                      className="tabular w-20 text-center"
-                      inputMode="numeric"
-                      maxLength={5}
-                      placeholder="HH:MM"
                       value={session.closes}
                       aria-invalid={invalid ? true : undefined}
-                      onChange={(event) => update({ closes: event.target.value })}
+                      onValueChange={(closes) => update({ closes })}
                     />
                     <Button
                       variant="ghost"

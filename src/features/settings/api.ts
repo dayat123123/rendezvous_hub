@@ -11,6 +11,7 @@ import type {
   AttachmentPolicyKind,
   CreatedAccount,
   Holiday,
+  HolidayNoticeOverview,
   IntegrationCheck,
   IntegrationSave,
   IntegrationStatus,
@@ -138,6 +139,7 @@ export const settingsApi = {
   saveAttachmentPolicy: (policy: Record<AttachmentPolicyKind, AttachmentKindRule>) =>
     rpc<AdminAttachmentPolicy>('admin_set_attachment_policy', { p_policy: policy as unknown as Json }),
   holidays: (year: number) => rpc<Holiday[]>('admin_holidays', { p_year: year }),
+  holidayNotice: () => rpc<HolidayNoticeOverview>('holiday_notice_overview'),
   saveHoliday: (holiday: Holiday) =>
     rpc<Holiday[]>('admin_save_holiday', { p_day: holiday.day, p_name: holiday.name, p_kind: holiday.kind }),
   deleteHoliday: (day: string) => rpc<Holiday[]>('admin_delete_holiday', { p_day: day }),

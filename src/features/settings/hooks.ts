@@ -32,6 +32,7 @@ export const settingsKeys = {
   quickReplies: ['admin', 'quick-replies'] as const,
   settings: ['admin', 'settings'] as const,
   holidays: (year: number) => ['admin', 'holidays', year] as const,
+  holidayNotice: ['admin', 'holiday-notice'] as const,
   integration: ['admin', 'integration'] as const,
   attachments: ['admin', 'attachment-policy'] as const,
 }
@@ -88,6 +89,10 @@ export function useSettingEntries() {
 
 export function useHolidays(year: number) {
   return useQuery({ queryKey: settingsKeys.holidays(year), queryFn: () => settingsApi.holidays(year) })
+}
+
+export function useHolidayNotice() {
+  return useQuery({ queryKey: settingsKeys.holidayNotice, queryFn: settingsApi.holidayNotice })
 }
 
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((item) => b.includes(item))

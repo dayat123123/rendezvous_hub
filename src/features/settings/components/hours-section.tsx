@@ -2,6 +2,7 @@ import { ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, PlusIcon, Trash2Ic
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { TimeInput } from '@/components/time-input'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -40,6 +41,7 @@ import {
 } from '../hooks'
 import { hoursValue, readHours, validDay, weekdays, type DayHours } from '../logic'
 import { holidayKinds, type Holiday, type HolidayKind, type SettingEntry } from '../types'
+import { HolidayNoticeCard } from './holiday-notice-card'
 import { ChangedBy, FieldMessage, FormError, QueryContent, SectionFrame, SettingsCard } from './settings-ui'
 import { TradingSessionsCard } from './trading-sessions-card'
 import { weekdayName } from './weekday-name'
@@ -78,26 +80,18 @@ function ServiceHours({ entry }: { entry: SettingEntry }) {
               </label>
               {hours.open ? (
                 <div className="flex items-center gap-2">
-                  <Input
+                  <TimeInput
                     aria-label={`${name} ${t('settings.opensAt')}`}
-                    className="tabular w-20 text-center"
-                    inputMode="numeric"
-                    maxLength={5}
-                    placeholder="HH:MM"
                     value={hours.opens}
                     aria-invalid={invalid ? true : undefined}
-                    onChange={(event) => update(day, { opens: event.target.value })}
+                    onValueChange={(opens) => update(day, { opens })}
                   />
                   <span aria-hidden="true">–</span>
-                  <Input
+                  <TimeInput
                     aria-label={`${name} ${t('settings.closesAt')}`}
-                    className="tabular w-20 text-center"
-                    inputMode="numeric"
-                    maxLength={5}
-                    placeholder="HH:MM"
                     value={hours.closes}
                     aria-invalid={invalid ? true : undefined}
-                    onChange={(event) => update(day, { closes: event.target.value })}
+                    onValueChange={(closes) => update(day, { closes })}
                   />
                 </div>
               ) : null}
@@ -328,6 +322,12 @@ export function HoursSection() {
         }}
       </QueryContent>
       <Holidays />
+      <QueryContent query={settings}>
+        {(items) => {
+          const notice = findSetting(items, 'market.holiday_notice')
+          return notice ? <HolidayNoticeCard key={notice.version} entry={notice} /> : null
+        }}
+      </QueryContent>
     </SectionFrame>
   )
 }

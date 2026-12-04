@@ -77,7 +77,8 @@ describe('TradingSessionsCard', () => {
 
     const mondayStart = screen.getByLabelText(/senin Sesi 2 mulai/i)
     await user.clear(mondayStart)
-    await user.type(mondayStart, '11:00')
+    await user.type(mondayStart, '1100')
+    expect(mondayStart).toHaveValue('11:00')
     await user.click(screen.getByRole('button', { name: 'Simpan sesi perdagangan' }))
 
     expect(screen.getByText(/sesi berurutan tanpa bertumpuk/)).toBeVisible()
