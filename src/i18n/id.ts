@@ -601,7 +601,7 @@ export const id = {
     topics: 'Topik',
     quickReplies: 'Quick reply',
     ticketLabels: 'Label tiket',
-    hours: 'Jam layanan & libur',
+    hours: 'Jam layanan, bursa & libur',
     messages: 'Pesan otomatis',
     attachments: 'Lampiran chat CS',
     attachmentsDescription:

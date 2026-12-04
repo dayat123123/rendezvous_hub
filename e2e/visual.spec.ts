@@ -162,7 +162,7 @@ test('pengaturan Super Admin', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Akun CS' })).toBeVisible()
   await expect(page.getByRole('cell', { name: /^Nadia/ })).toBeVisible()
   await eachTheme(page, 'settings-accounts')
-  await page.getByRole('button', { name: 'Jam layanan & libur' }).click()
+  await page.getByRole('button', { name: 'Jam layanan, bursa & libur' }).click()
   await expect(page.getByRole('heading', { name: 'Jam layanan (WIB)' })).toBeVisible()
   await eachTheme(page, 'settings-hours')
   await chooseTheme(page, 'light')

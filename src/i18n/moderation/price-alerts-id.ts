@@ -26,10 +26,13 @@ export const moderationPriceAlerts = {
     },
     stale: 'Harga intraday berhenti masuk',
     staleHint:
-      'Tidak ada kiriman harga lebih dari {{minutes}} menit selama jam bursa. Alert tidak dinilai sampai data masuk lagi; periksa pengirim harga intraday dari OLT.',
+      'Tidak ada kiriman harga lebih dari {{minutes}} menit selama sesi perdagangan. Alert tidak dinilai sampai data masuk lagi; periksa pengirim harga intraday dari OLT.',
     neverReceived:
       'Alert harga aktif, tetapi belum pernah ada kiriman harga intraday. Pengirim dari OLT belum tersambung, jadi alert belum dinilai.',
-    marketClosed: 'Bursa sedang tutup. Alert dinilai lagi saat harga intraday masuk pada jam bursa.',
+    marketBreak: 'Bursa sedang istirahat. Sesi berikutnya mulai {{time}} WIB.',
+    marketClosed: 'Bursa sedang tutup. Buka lagi {{time}} WIB.',
+    marketClosedNoSession: 'Bursa sedang tutup dan belum ada sesi perdagangan terjadwal.',
+    editSessions: 'Atur sesi perdagangan',
     sender:
       'Pengirim harga memanggil POST /integration/v1/market/quotes dengan API key berizin Kirim harga harian.',
     openApiKeys: 'Buka API Integrasi',

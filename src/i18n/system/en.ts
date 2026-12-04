@@ -2,6 +2,19 @@ import type { Translated } from '../id'
 import type { system as source } from './id'
 
 export const system: Translated<typeof source> = {
+  marketSessions: {
+    title: 'Exchange trading sessions (WIB)',
+    subtitle:
+      'Used to monitor intraday prices and orders from OLT. During breaks, outside sessions, and on the holidays below, System health does not warn that data stopped.',
+    noSession: 'No session',
+    session: 'Session {{number}}',
+    opensAt: 'start',
+    closesAt: 'end',
+    add: 'Add session',
+    remove: 'Remove session {{number}}',
+    invalid: 'Use HH:MM, start before end, and sessions in order without overlap',
+    save: 'Save trading sessions',
+  },
   map: {
     title: 'Service map',
     subtitle: 'Every container on this server and its status, refreshed every few seconds.',

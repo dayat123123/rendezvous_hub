@@ -3,10 +3,10 @@ import { TriangleAlertIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useNow } from '@/hooks/use-now'
-import { format, formatNumber } from '@/lib/time'
+import { clock, format, formatNumber, sameZonedDay } from '@/lib/time'
 
 import { ago } from '../logic'
-import { priceAlertTodayMetrics, type PriceAlertsOverview } from '../types'
+import { priceAlertTodayMetrics, type MarketStatus, type PriceAlertsOverview } from '../types'
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -39,6 +39,21 @@ function LastBatch({ value, now }: { value: string | null; now: Date }) {
       ? t('moderation.priceAlerts.data.ago.now')
       : t(`moderation.priceAlerts.data.ago.${relative.unit}`, { count: relative.count })
   return <Fact label={t('moderation.priceAlerts.data.lastBatch')} value={`${label} · ${wib(value)}`} />
+}
+
+function MarketNotice({ market, now }: { market: MarketStatus; now: Date }) {
+  const { t } = useTranslation()
+  if (!market.next_open_at) return <>{t('moderation.priceAlerts.data.marketClosedNoSession')}</>
+  const time = sameZonedDay(market.next_open_at, now)
+    ? clock(market.next_open_at)
+    : format(market.next_open_at, 'EEEE, d MMM, HH.mm')
+  return (
+    <>
+      {market.state === 'break'
+        ? t('moderation.priceAlerts.data.marketBreak', { time })
+        : t('moderation.priceAlerts.data.marketClosed', { time })}
+    </>
+  )
 }
 
 export function DataStatus({ overview }: { overview: PriceAlertsOverview }) {
@@ -81,9 +96,21 @@ export function DataStatus({ overview }: { overview: PriceAlertsOverview }) {
       {config.enabled && data.last_batch_at === null ? (
         <p className="max-w-3xl text-row">{t('moderation.priceAlerts.data.neverReceived')}</p>
       ) : null}
-      {config.enabled && data.last_batch_at !== null && !data.market_open && !data.stale ? (
+      {config.enabled && data.market.state !== 'open' && !data.stale ? (
         <p className="max-w-3xl text-row text-muted-foreground">
-          {t('moderation.priceAlerts.data.marketClosed')}
+          <MarketNotice market={data.market} now={now} />
+          {overview.can_configure ? (
+            <>
+              {' '}
+              <Link
+                to="/settings"
+                search={{ section: 'hours' }}
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                {t('moderation.priceAlerts.data.editSessions')}
+              </Link>
+            </>
+          ) : null}
         </p>
       ) : null}
       {config.enabled ? null : (

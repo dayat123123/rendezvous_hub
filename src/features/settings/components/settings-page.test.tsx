@@ -65,7 +65,7 @@ describe('SettingsPage', () => {
       'Akun CS',
       'Quick reply',
       'Label tiket',
-      'Jam layanan & libur',
+      'Jam layanan, bursa & libur',
       'Pesan otomatis',
       'Lampiran chat CS',
       'Penugasan, tiket & alert',

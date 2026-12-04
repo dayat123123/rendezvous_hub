@@ -29,11 +29,13 @@ export const moderationPriceAlerts: Translated<typeof source> = {
     },
     stale: 'Intraday prices stopped arriving',
     staleHint:
-      'No price batch for more than {{minutes}} minutes during market hours. Alerts are not evaluated until data resumes; check the intraday price sender at OLT.',
+      'No price batch for more than {{minutes}} minutes during a trading session. Alerts are not evaluated until data resumes; check the intraday price sender at OLT.',
     neverReceived:
       'Price alerts are on, but no intraday price batch has ever arrived. The OLT sender is not connected yet, so alerts are not evaluated.',
-    marketClosed:
-      'The market is closed. Alerts are evaluated again when intraday prices arrive during market hours.',
+    marketBreak: 'The market is on a break. The next session starts {{time}} WIB.',
+    marketClosed: 'The market is closed. It opens again {{time}} WIB.',
+    marketClosedNoSession: 'The market is closed and no trading session is scheduled.',
+    editSessions: 'Edit trading sessions',
     sender:
       'The price sender calls POST /integration/v1/market/quotes with an API key that has Send daily prices.',
     openApiKeys: 'Open API Integration',

@@ -43,6 +43,7 @@ const overview: PriceAlertsOverview = {
     last_batch_at: new Date(Date.now() - 2 * 60_000).toISOString(),
     last_as_of: new Date(Date.now() - 2 * 60_000).toISOString(),
     market_open: true,
+    market: { state: 'open', closes_at: null, next_open_at: null },
     stale: false,
     stocks_today: 812,
     today: {
@@ -122,6 +123,27 @@ describe('PriceAlertsTab', () => {
     expect(
       within(alert).getByText(/lebih dari 3 menit .* Alert tidak dinilai sampai data masuk lagi/),
     ).toBeVisible()
+  })
+
+  it('explains a lunch break instead of warning', async () => {
+    const nextOpen = new Date(Date.now() + 60 * 60_000).toISOString()
+    vi.mocked(priceAlertsApi.overview).mockResolvedValue({
+      ...overview,
+      can_configure: true,
+      data: {
+        ...overview.data,
+        market_open: false,
+        market: { state: 'break', closes_at: null, next_open_at: nextOpen },
+      },
+    })
+    renderTab({ ...agentFixture, roles: ['cs_super_admin'] })
+
+    expect(await screen.findByText(/^Bursa sedang istirahat\. Sesi berikutnya mulai .+ WIB\.$/)).toBeVisible()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Atur sesi perdagangan' })).toHaveAttribute(
+      'href',
+      '/settings?section=hours',
+    )
   })
 
   it('notes that the sender is not connected when no batch ever arrived', async () => {

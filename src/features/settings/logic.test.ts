@@ -7,11 +7,66 @@ import {
   numberSetting,
   placeholders,
   readHours,
+  readSessions,
+  sessionsValue,
   validClientId,
   validCsadminAudience,
   validCsadminUrl,
   validDay,
+  validSessions,
 } from './logic'
+
+describe('trading sessions', () => {
+  it('reads saved sessions and treats missing days as no session', () => {
+    const days = readSessions({
+      '5': [
+        ['09:00', '11:30'],
+        ['14:00', '15:50'],
+      ],
+      '6': [],
+      '7': 'invalid',
+    })
+    expect(days[5]).toEqual([
+      { opens: '09:00', closes: '11:30' },
+      { opens: '14:00', closes: '15:50' },
+    ])
+    expect(days[1]).toEqual([])
+    expect(days[7]).toEqual([])
+  })
+
+  it('accepts ordered sessions and rejects bad times, overlaps, and more than three', () => {
+    expect(validSessions([])).toBe(true)
+    expect(
+      validSessions([
+        { opens: '09:00', closes: '12:00' },
+        { opens: '13:30', closes: '15:50' },
+      ]),
+    ).toBe(true)
+    expect(validSessions([{ opens: '9:00', closes: '12:00' }])).toBe(false)
+    expect(validSessions([{ opens: '12:00', closes: '09:00' }])).toBe(false)
+    expect(
+      validSessions([
+        { opens: '09:00', closes: '12:00' },
+        { opens: '11:00', closes: '15:50' },
+      ]),
+    ).toBe(false)
+    expect(
+      validSessions([
+        { opens: '08:00', closes: '09:00' },
+        { opens: '09:00', closes: '10:00' },
+        { opens: '10:00', closes: '11:00' },
+        { opens: '11:00', closes: '12:00' },
+      ]),
+    ).toBe(false)
+  })
+
+  it('writes all seven days for the server', () => {
+    const value = sessionsValue(readSessions({ '1': [[' 09:00', '12:00 ']] }))
+    expect(Object.keys(value)).toEqual(['1', '2', '3', '4', '5', '6', '7'])
+    expect(value['1']).toEqual([['09:00', '12:00']])
+    expect(value['6']).toEqual([])
+  })
+})
 
 describe('service hours', () => {
   it('reads saved hours and fills closed days with defaults', () => {

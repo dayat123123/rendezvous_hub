@@ -19,10 +19,20 @@ export type PriceAlertsConfig = {
 
 export type PriceAlertsToday = Record<PriceAlertTodayMetric | 'accepted' | 'voided', number>
 
+export const marketStates = ['open', 'break', 'closed'] as const
+export type MarketState = (typeof marketStates)[number]
+
+export type MarketStatus = {
+  state: MarketState
+  closes_at: string | null
+  next_open_at: string | null
+}
+
 export type PriceAlertsData = {
   last_batch_at: string | null
   last_as_of: string | null
   market_open: boolean
+  market: MarketStatus
   stale: boolean
   stocks_today: number
   today: PriceAlertsToday
